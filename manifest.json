@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "CineScan 3.44",
+  "version": "3.44.0",
+  "description": "Monitor tools for streaming video: timeline capture, false color, overlays, mattes, screenshots, and image chaining.",
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "scripting",
+    "downloads",
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "cinescan-worker.js"
+  },
+  "action": {
+    "default_title": "CineScan 3.44"
+  },
+  "commands": {
+    "toggle-toolbar": {
+      "suggested_key": {
+        "default": "Alt+Shift+O"
+      },
+      "description": "Toggle overlay toolbar"
+    },
+    "toggle-overlay": {
+      "suggested_key": {
+        "default": "Alt+Shift+G"
+      },
+      "description": "Toggle selected composition overlay"
+    },
+    "screenshot-both": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Capture screenshot using the selected capture type"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "version_name": "3.43",
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/dock-icons/*.svg",
+        "content.css",
+        "image-bank/index.html",
+        "image-bank/app.js",
+        "image-bank/styles.css",
+        "theme-tokens.css"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

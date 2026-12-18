@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineScan — Image Bank</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../theme-tokens.css" />
+</head>
+<body class="ui-awake cinescan-image-bank">
+  <main id="viewport" aria-label="Image Bank">
+    <section id="content" class="content"></section>
+    <div id="hoverTitle" class="hover-title" aria-live="polite"></div>
+    <div id="routeHint" class="route-hint chrome"></div>
+    <div id="fullscreenIndicator" class="fullscreen-indicator" aria-hidden="true"><span>FULL FRAME</span></div>
+  </main>
+
+  <button id="menuBtn" class="chrome float-btn menu-btn" title="Open library controls" aria-label="Open library controls">☰</button>
+  <button id="backBtn" class="chrome float-btn back-btn hidden" title="Back to movie captures" aria-label="Back to movie captures">←</button>
+
+  <div id="zoomDock" class="chrome zoom-dock" aria-label="Image size">
+    <button id="zoomOutBtn" title="Smaller images">−</button>
+    <input id="zoomRange" type="range" min="44" max="2200" value="410" aria-label="Image size" />
+    <button id="zoomInBtn" title="Larger images">＋</button>
+  </div>
+
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <header class="drawer-head">
+      <div class="drawer-heading"><strong>Image Bank</strong><span id="drawerSubtitle">Movie Captures</span><span class="app-version">v0.86</span></div>
+      <div class="drawer-head-actions">
+        <button id="closeSettingsBtn" class="small-btn header-icon-btn settings-back-btn hidden" title="Back to Image Bank" aria-label="Back to Image Bank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button id="settingsBtn" class="small-btn header-icon-btn settings-btn" title="Open settings" aria-label="Open settings">⚙</button>
+        <button id="closeDrawerBtn" class="small-btn header-icon-btn" title="Close menu" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="drawer-scroll">
+      <section class="drawer-section control-profile-picker">
+        <label class="section-label" for="mainControlPresetSelect">Controls</label>
+        <select id="mainControlPresetSelect" class="field" aria-label="Control profile"></select>
+      </section>
+
+      <nav class="nav-block">
+        <button class="nav-item active" data-route="movies"><span>Movie Captures</span><small id="movieCount">0</small></button>
+        <button class="nav-item" data-route="all"><span>All Images</span><small id="allCount">0</small></button>
+        <button class="nav-item" data-route="favorites"><span>Favorites</span><small id="favCount">0</small></button>
+      </nav>
+
+      <section class="drawer-section">
+        <label class="section-label" for="searchInput">Search</label>
+        <input id="searchInput" class="field" placeholder="Movies, tags, sources" />
+      </section>
+
+      <section class="drawer-section">
+        <label class="section-label" for="sortSelect">Sort</label>
+        <select id="sortSelect" class="field">
+          <option value="capture">Capture order</option>
+          <option value="dominant">Color match</option>
+          <option value="spectrum">Hue spectrum · smooth flow</option>
+          <option value="date">Date capture started</option>
+          <option value="source">Name</option>
+          <option value="favorites">Favorites first</option>
+          <option value="custom">Custom order</option>
+        </select>
+      </section>
+
+
+      <section id="viewModeSection" class="drawer-section view-mode-section hidden">
+        <label class="section-label" for="viewModeSelect">Image view</label>
+        <select id="viewModeSelect" class="field">
+          <option value="infinite">Infinite View</option>
+          <option value="scroll">Scroll View</option>
+        </select>
+        <label id="pageSizeRow" class="page-size-row hidden" for="pageSizeSelect">
+          <span>Images visible at once</span>
+          <input id="pageSizeSelect" class="field compact-field" type="number" min="4" max="200" step="1" value="50" />
+        </label>
+        <p class="throw-help">Infinite View uses cinematic pan, throw, zoom and double-click. Scroll View shows every result in one continuous vertical grid.</p>
+      </section>
+
+      <section id="colorSortSection" class="drawer-section color-sort-section hidden">
+        <div class="section-row"><span class="section-label">Target color</span><span>Color match</span></div>
+        <label class="color-target-row" for="colorPicker">
+          <input id="colorPicker" type="color" value="#c67f55" title="Choose the target color" />
+          <span>Choose the color the library should sort toward.</span>
+        </label>
+      </section>
+
+
+      <section class="drawer-section">
+        <div class="section-row"><span class="section-label">Filter tags</span><button id="clearTagsBtn" class="text-btn">Clear</button></div>
+        <div id="filterTags" class="chips"></div>
+      </section>
+
+      <section class="drawer-section">
+        <div class="section-row"><span class="section-label">Collections</span><button id="newCollectionBtn" class="text-btn">New</button></div>
+        <div id="collectionNav" class="list-stack"></div>
+      </section>
+
+      <section class="drawer-section">
+        <div class="section-row"><span class="section-label">Tags</span><button id="newTagBtn" class="text-btn" type="button">New</button></div>
+        <div id="tagNav" class="list-stack"></div>
+      </section>
+    </div>
+
+    <footer class="drawer-foot">
+      <button id="undoBtn" class="foot-btn" disabled>↶ Undo</button>
+      <button id="importBtn" class="foot-btn primary">＋ Import images</button>
+      <div id="storageStatus" class="storage-status">Local storage is loading…</div>
+    </footer>
+
+    <section id="settingsDrawer" class="settings-drawer" aria-hidden="true">
+      <div class="settings-scroll">
+        <details class="settings-twirl hotkeys-section">
+          <summary><span>Hotkeys</span><small>Reference</small></summary>
+          <div class="settings-twirl-body hotkey-list">
+            <div><kbd>Ctrl/Cmd + scroll</kbd><span>Zoom toward the pointer</span></div>
+            <div><kbd>Double-click</kbd><span>Smoothly center and open an image</span></div>
+            <div><kbd>← ↑ ↓ →</kbd><span>Move between images in fullscreen</span></div>
+            <div><kbd>Esc</kbd><span>Go back one level or exit from the Main Folder Grid</span></div>
+            <div><kbd>M</kbd><span>Open or close the Image Bank menu</span></div>
+            <div><kbd>F</kbd><span>Favorite the selected image</span></div>
+            <div><kbd>Space</kbd><span>Hold while dragging to pan</span></div>
+            <div><kbd>Ctrl/Cmd + Z</kbd><span>Undo the last Image Bank action</span></div>
+            <div><kbd>+</kbd><span>Zoom in</span></div>
+            <div><kbd>−</kbd><span>Zoom out</span></div>
+          </div>
+        </details>
+
+        <details class="settings-twirl appearance-section">
+          <summary><span>Main movie menu</span><small>Display</small></summary>
+          <div class="settings-twirl-body">
+            <label class="settings-toggle-row" for="showMovieTitlesToggle">
+              <span><strong>Show movie titles before hover</strong><small>Off by default. Hover titles stay centered and animated.</small></span>
+              <input id="showMovieTitlesToggle" type="checkbox" />
+            </label>
+          </div>
+        </details>
+
+        <details class="settings-twirl controls-section">
+          <summary><span>Controls</span><small id="controlsSummary">Current settings</small></summary>
+          <div class="settings-twirl-body controls-body">
+            <div class="control-preset-block">
+              <label class="section-label" for="controlPresetSelect">Control preset</label>
+              <select id="controlPresetSelect" class="field compact-settings-field" aria-label="Control preset"></select>
+              <div class="preset-actions">
+                <button id="saveControlPresetBtn" class="foot-btn settings-save-btn" type="button">Save current</button>
+                <button id="deleteControlPresetBtn" class="foot-btn danger-subtle" type="button" disabled>Delete</button>
+              </div>
+              <p class="throw-help">Presets save Zoom, Double-click, Throw, and Edge controls together.</p>
+            </div>
+
+            <details class="settings-twirl nested-settings-twirl zoom-speed-section">
+              <summary><span>Zoom</span><small id="zoomSpeedSummary">220%</small></summary>
+              <div class="settings-twirl-body">
+                <label class="section-label" for="zoomProfileSelect">Zoom profile</label>
+                <select id="zoomProfileSelect" class="field compact-settings-field">
+                  <option value="mac">Mac trackpad</option>
+                  <option value="mouse">Mouse / wheel</option>
+                  <option value="custom">Custom</option>
+                </select>
+                <div class="section-row"><span class="section-label">Zoom response</span><button id="resetZoomSpeedBtn" class="text-btn" type="button">Reset</button></div>
+                <label class="tune-row" for="zoomSpeedRange">
+                  <span>Sensitivity <output id="zoomSpeedValue">1500%</output></span>
+                  <input id="zoomSpeedRange" type="range" min="60" max="2000" step="10" value="220" />
+                </label>
+                <p class="throw-help">Each zoom profile remembers its own sensitivity. Switch profiles when moving between a Mac trackpad and a mouse.</p>
+              </div>
+            </details>
+
+            <details class="settings-twirl nested-settings-twirl double-click-section">
+              <summary><span>Double-click transition</span><small id="doubleClickSummary">M800 · Z1710 · L390</small></summary>
+              <div class="settings-twirl-body">
+                <div class="section-row"><span class="section-label">Transition tuning</span><button id="resetDoubleClickBtn" class="text-btn" type="button">Reset</button></div>
+                <label class="tune-row" for="doubleClickMoveRange">
+                  <span>Move time <output id="doubleClickMoveValue">800 ms</output></span>
+                  <input id="doubleClickMoveRange" type="range" min="240" max="1800" step="10" value="800" />
+                </label>
+                <label class="tune-row" for="doubleClickZoomRange">
+                  <span>Zoom time <output id="doubleClickZoomValue">1710 ms</output></span>
+                  <input id="doubleClickZoomRange" type="range" min="240" max="2200" step="10" value="1710" />
+                </label>
+                <label class="tune-row" for="doubleClickLeadRange">
+                  <span>Move lead <output id="doubleClickLeadValue">390 ms</output></span>
+                  <input id="doubleClickLeadRange" type="range" min="0" max="400" step="10" value="390" />
+                </label>
+                <div class="throw-readback-row">
+                  <code id="doubleClickReadback">M800 · Z1710 · L390</code>
+                  <button id="copyDoubleClickBtn" class="text-btn" type="button">Copy</button>
+                </div>
+              </div>
+            </details>
+
+            <details class="settings-twirl nested-settings-twirl throw-section">
+              <summary><span>Throw tuning</span><small id="throwSummary">S35 · R40 · G143</small></summary>
+              <div class="settings-twirl-body">
+                <div class="section-row"><span class="section-label">Throw controls</span><button id="resetThrowBtn" class="text-btn" type="button">Reset</button></div>
+                <label class="tune-row" for="throwStrengthRange">
+                  <span>Strength <output id="throwStrengthValue">35</output></span>
+                  <input id="throwStrengthRange" type="range" min="0" max="300" step="1" value="35" />
+                </label>
+                <label class="tune-row" for="throwResponseRange">
+                  <span>Speed response <output id="throwResponseValue">40</output></span>
+                  <input id="throwResponseRange" type="range" min="0" max="220" step="1" value="40" />
+                </label>
+                <label class="tune-row" for="throwGlideRange">
+                  <span>Glide <output id="throwGlideValue">143</output></span>
+                  <input id="throwGlideRange" type="range" min="20" max="220" step="1" value="143" />
+                </label>
+                <div class="throw-readback-row">
+                  <code id="throwReadback">S35 · R40 · G143</code>
+                  <button id="copyThrowBtn" class="text-btn" type="button">Copy</button>
+                </div>
+              </div>
+            </details>
+
+            <details class="settings-twirl nested-settings-twirl edge-section">
+              <summary><span>Edge tuning</span><small id="edgeSummary">D32 · R18 · S72</small></summary>
+              <div class="settings-twirl-body">
+                <div class="section-row"><span class="section-label">Edge controls</span><button id="resetEdgeBtn" class="text-btn" type="button">Reset</button></div>
+                <label class="tune-row" for="edgeRangeRange">
+                  <span>Brake distance <output id="edgeRangeValue">32</output></span>
+                  <input id="edgeRangeRange" type="range" min="0" max="240" step="1" value="32" />
+                </label>
+                <label class="tune-row" for="edgeResistanceRange">
+                  <span>Resistance <output id="edgeResistanceValue">18</output></span>
+                  <input id="edgeResistanceRange" type="range" min="0" max="100" step="1" value="18" />
+                </label>
+                <label class="tune-row" for="edgeSoftnessRange">
+                  <span>Stop softness <output id="edgeSoftnessValue">72</output></span>
+                  <input id="edgeSoftnessRange" type="range" min="0" max="100" step="1" value="72" />
+                </label>
+                <div class="throw-readback-row">
+                  <code id="edgeReadback">D32 · R18 · S72</code>
+                  <button id="copyEdgeBtn" class="text-btn" type="button">Copy</button>
+                </div>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <details class="settings-twirl guidance-section">
+          <summary><span>Guidance</span><small>Tooltips</small></summary>
+          <div class="settings-twirl-body">
+            <label class="settings-toggle-row" for="showTooltipsToggle">
+              <span><strong>Show Image Bank tooltips</strong><small>Shows one short tip at the bottom during the first 30 Image Bank openings.</small></span>
+              <input id="showTooltipsToggle" type="checkbox" checked />
+            </label>
+          </div>
+        </details>
+
+        <details class="settings-twirl beta-features-section">
+          <summary><span>Beta Features</span><small>Experimental</small></summary>
+          <div class="settings-twirl-body">
+            <label class="settings-toggle-row beta-feature-row" for="betaIntervalsToggle">
+              <span>
+                <span class="beta-feature-title"><strong>1–3 second capture intervals</strong><span class="beta-pill">BETA</span></span>
+                <small>Frequent clean captures can make the interface blink rapidly before it goes to sleep.</small>
+              </span>
+              <input id="betaIntervalsToggle" type="checkbox" />
+            </label>
+          </div>
+        </details>
+      </div>
+    </section>
+  </aside>
+
+  <div id="bankTip" class="bank-tip" role="status" aria-live="polite" hidden>
+    <span id="bankTipText"></span>
+    <button id="bankTipClose" type="button" aria-label="Dismiss tip">×</button>
+  </div>
+
+  <div class="bank-nav-tip" aria-label="Image Bank navigation tip">
+    <span><strong>Ctrl/Cmd + mousewheel</strong> to zoom in and out</span>
+    <i aria-hidden="true">•</i>
+    <span><strong>Click + throw</strong> to navigate</span>
+  </div>
+
+  <div id="cursorMenu" class="cursor-menu" role="dialog" aria-hidden="true"></div>
+  <input id="fileInput" type="file" accept="image/*" multiple hidden />
+  <div id="toastStack" class="toast-stack"></div>
+
+  <div id="cropEditor" class="crop-editor" aria-hidden="true">
+    <section class="crop-dialog" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+      <header class="crop-head">
+        <div>
+          <strong id="cropTitle">Crop movie folder</strong>
+          <span id="cropSubtitle">The original images stay untouched.</span>
+        </div>
+        <button id="cropCloseBtn" class="small-btn" type="button" aria-label="Close crop tool">×</button>
+      </header>
+      <div class="crop-workspace">
+        <div id="cropStage" class="crop-stage">
+          <img id="cropPreview" alt="Crop preview" />
+          <div id="cropBox" class="crop-box">
+            <i data-crop-handle="nw"></i><i data-crop-handle="n"></i><i data-crop-handle="ne"></i>
+            <i data-crop-handle="e"></i><i data-crop-handle="se"></i><i data-crop-handle="s"></i>
+            <i data-crop-handle="sw"></i><i data-crop-handle="w"></i>
+          </div>
+        </div>
+      </div>
+      <footer class="crop-foot">
+        <span id="cropReadout">100% × 100%</span>
+        <div class="crop-actions">
+          <button id="cropResetBtn" type="button">Reset</button>
+          <button id="cropCancelBtn" type="button">Cancel</button>
+          <button id="cropApplyBtn" class="primary" type="button">Apply to folder</button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

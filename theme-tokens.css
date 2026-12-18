@@ -1,0 +1,237 @@
+/* CineScan Theme Tokens — 2.97
+   This is the first authoritative color layer. Change values in the DESIGN TOKENS
+   section to recolor components already mapped to semantic variables. More legacy
+   literal colors will be migrated into these tokens in later passes. */
+
+#fso-root,
+#cinescan-capture-timeline-root,
+body.cinescan-image-bank {
+  /* DESIGN TOKENS */
+  --cs-theme-background: #0a0c11;
+  --cs-theme-panel: #12151d;
+  --cs-theme-glass-cast: #7052b4;
+  --cs-theme-control: #1b1e27;
+  --cs-theme-control-hover: #242834;
+  --cs-theme-icons: #9b6cff;
+  --cs-theme-icon-tile: rgba(155, 108, 255, .12);
+  --cs-theme-sp-border: rgba(187, 199, 224, .14);
+  --cs-theme-border: rgba(187, 199, 224, .14);
+  --cs-theme-border-soft: var(--cs-theme-border);
+  --cs-theme-border-strong: var(--cs-theme-border);
+  --cs-theme-text: rgba(232, 235, 244, .80);
+  --cs-theme-text-strong: rgba(250, 251, 255, .96);
+  --cs-theme-text-muted: rgba(208, 213, 226, .50);
+  --cs-theme-accent: #9b6cff;
+  --cs-theme-hyper-accent: #b995ff;
+  --cs-theme-status-live: #67e27b;
+  --cs-theme-shadow: rgba(0, 0, 0, .48);
+}
+
+/* Main Panel / SP / dock aliases */
+#fso-root {
+  --fso-surface-0: color-mix(in srgb, var(--cs-theme-background) 97%, transparent);
+  --fso-surface-1: color-mix(in srgb, var(--cs-theme-panel) 94%, transparent);
+  --fso-surface-2: color-mix(in srgb, var(--cs-theme-control) 76%, transparent);
+  --fso-card-line: var(--cs-theme-border);
+  --fso-card-line-soft: var(--cs-theme-border);
+  --fso-text-strong: var(--cs-theme-text-strong);
+  --fso-text: var(--cs-theme-text);
+  --fso-text-muted: var(--cs-theme-text-muted);
+  --fso-purple: var(--cs-theme-accent);
+  --fso-purple-bright: var(--cs-theme-hyper-accent);
+  --fso-icon: var(--cs-theme-icons);
+  --fso-accent: var(--cs-theme-accent);
+  --fso-special-accent: var(--cs-theme-status-live);
+  --fso-line-soft: var(--cs-theme-border);
+  --fso-line-mid: var(--cs-theme-border);
+  --fso-line-strong: var(--cs-theme-border);
+}
+
+/* Timeline Capture aliases */
+#cinescan-capture-timeline-root {
+  --cs-bg: color-mix(in srgb, var(--cs-theme-background) 76%, transparent);
+  --cs-bg-strong: color-mix(in srgb, var(--cs-theme-background) 94%, transparent);
+  --cs-surface: color-mix(in srgb, white 5.5%, transparent);
+  --cs-surface-hover: color-mix(in srgb, white 9%, transparent);
+  --cs-line: var(--cs-theme-border);
+  --cs-line-strong: var(--cs-theme-border);
+  --cs-text: var(--cs-theme-text-strong);
+  --cs-muted: var(--cs-theme-text-muted);
+  --cs-accent: var(--cs-theme-accent);
+}
+
+/* Image Bank aliases. Existing literal colors will be migrated gradually. */
+body.cinescan-image-bank {
+  --bg: var(--cs-theme-background);
+  --panel: color-mix(in srgb, var(--cs-theme-panel) 94%, transparent);
+  --line: var(--cs-theme-border);
+  --soft: color-mix(in srgb, white 8%, transparent);
+  --soft-2: color-mix(in srgb, white 14%, transparent);
+  --text: var(--cs-theme-text-strong);
+  --muted: var(--cs-theme-text-muted);
+}
+
+
+/* 2.87: major shared surfaces are now wired directly to the semantic theme layer. */
+#fso-toolbar,
+#fso-settings-panel,
+.fso-detached-section,
+#fso-fav-dock,
+#fso-chain-panel {
+  border-color: var(--cs-theme-border) !important;
+  color: var(--cs-theme-text) !important;
+  box-shadow: 0 28px 80px var(--cs-theme-shadow), inset 0 1px 0 color-mix(in srgb, var(--cs-theme-text-strong) 4.5%, transparent) !important;
+}
+#fso-toolbar,
+#fso-settings-panel,
+.fso-detached-section {
+  background:
+    radial-gradient(circle at 28% -8%, color-mix(in srgb, var(--cs-theme-glass-cast) 11%, transparent), transparent 38%),
+    linear-gradient(152deg, color-mix(in srgb, var(--cs-theme-panel) 94%, var(--cs-theme-background)), var(--cs-theme-background)) !important;
+}
+#fso-fav-dock,
+#fso-chain-panel {
+  background: color-mix(in srgb, var(--cs-theme-panel) 94%, transparent) !important;
+}
+#fso-toolbar > .fso-section,
+.fso-detached-section {
+  border-color: var(--cs-theme-sp-border) !important;
+}
+#fso-settings-panel .fso-settings-card {
+  border-color: var(--cs-theme-border) !important;
+}
+#fso-toolbar button,
+#fso-toolbar select,
+#fso-toolbar input:not([type="range"]):not([type="checkbox"]):not([type="color"]),
+#fso-settings-panel button,
+#fso-settings-panel select,
+#fso-settings-panel input:not([type="range"]):not([type="checkbox"]):not([type="color"]),
+.fso-detached-section button,
+.fso-detached-section select,
+.fso-detached-section input:not([type="range"]):not([type="checkbox"]):not([type="color"]) {
+  border-color: var(--cs-theme-border) !important;
+}
+#fso-toolbar button:not(.fso-active),
+#fso-toolbar select,
+#fso-settings-panel button:not(.fso-active),
+#fso-settings-panel select,
+.fso-detached-section button:not(.fso-active),
+.fso-detached-section select {
+  background-color: color-mix(in srgb, var(--cs-theme-control) 76%, transparent) !important;
+}
+#fso-toolbar button:not(.fso-active):hover,
+#fso-settings-panel button:not(.fso-active):hover,
+.fso-detached-section button:not(.fso-active):hover {
+  background-color: color-mix(in srgb, var(--cs-theme-control-hover) 82%, transparent) !important;
+}
+#fso-toolbar .fso-title,
+#fso-settings-panel .fso-title,
+.fso-detached-section .fso-section-title-text {
+  color: var(--cs-theme-text-strong) !important;
+}
+#fso-toolbar #fso-status,
+#fso-settings-panel .fso-small,
+#fso-settings-panel .fso-settings-card-note,
+.fso-section-description {
+  color: var(--cs-theme-text) !important;
+}
+#fso-toolbar .fso-section-icon,
+.fso-detached-section .fso-section-icon,
+#fso-toolbar .fso-timeline-row-icon,
+.fso-detached-section .fso-timeline-row-icon,
+#fso-toolbar .fso-matte-field-icon,
+.fso-detached-section .fso-matte-field-icon,
+#fso-toolbar .fso-header-actions svg,
+#fso-settings-panel .fso-settings-icon,
+#fso-settings-panel #fso-settings-close svg,
+#fso-fav-dock .fso-fav-icon,
+#cinescan-capture-timeline-root svg {
+  color: var(--cs-theme-icons) !important;
+}
+#fso-header-bank,
+.fso-accent-text {
+  color: var(--cs-theme-accent) !important;
+}
+#cinescan-capture-timeline-root {
+  color: var(--cs-theme-text-strong);
+}
+body.cinescan-image-bank {
+  background: var(--cs-theme-background) !important;
+  color: var(--cs-theme-text-strong) !important;
+}
+
+
+/* 2.94: semantic separation for SP surfaces, borders, icons and accents. */
+#fso-toolbar > .fso-section,
+.fso-detached-section {
+  border-color: var(--cs-theme-sp-border) !important;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--cs-theme-control) 88%, transparent),
+    color-mix(in srgb, var(--cs-theme-background) 86%, transparent)) !important;
+}
+#fso-toolbar > .fso-section:hover,
+.fso-detached-section:hover {
+  border-color: var(--cs-theme-sp-border) !important;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--cs-theme-control-hover) 88%, transparent),
+    color-mix(in srgb, var(--cs-theme-background) 84%, transparent)) !important;
+}
+#fso-fav-dock .fso-fav-icon { filter: none !important; }
+
+
+/* 2.95 — fully separate icon color and SP border color from Accent. */
+#fso-toolbar > .fso-section,
+#fso-toolbar > .fso-section:hover,
+#fso-toolbar > .fso-section.fso-has-active,
+#fso-toolbar > .fso-section.fso-section-expanded,
+#fso-toolbar > .fso-section.fso-section-collapsed,
+.fso-detached-section,
+.fso-detached-section:hover,
+.fso-detached-section.fso-has-active,
+.fso-detached-section.fso-section-expanded,
+.fso-detached-section.fso-section-collapsed {
+  border-color: var(--cs-theme-sp-border) !important;
+}
+
+/* Icon tiles derive from the Icons token, not Accent. */
+#fso-toolbar .fso-section .fso-section-icon,
+.fso-detached-section .fso-section-icon {
+  color: var(--cs-theme-icons) !important;
+  background: var(--cs-theme-icon-tile) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cs-theme-icon-tile) 72%, var(--cs-theme-border)) !important;
+}
+
+/* False Color had a higher-specificity legacy accent rule; override it explicitly. */
+#fso-toolbar .fso-false-section .fso-section-icon,
+.fso-detached-section.fso-false-section .fso-section-icon {
+  color: var(--cs-theme-icons) !important;
+  background: var(--cs-theme-icon-tile) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cs-theme-icon-tile) 72%, var(--cs-theme-border)) !important;
+}
+
+/* Opening a Theme color editor should use Border Strong, not Accent. */
+#fso-settings-panel .fso-theme-color-row.fso-theme-picker-open {
+  border-color: var(--cs-theme-border) !important;
+}
+
+
+/* 2.96 — icon tiles and SP internal borders are independent semantic roles. */
+#fso-toolbar > .fso-section button:not(.fso-active),
+#fso-toolbar > .fso-section select,
+#fso-toolbar > .fso-section input:not([type="range"]):not([type="checkbox"]):not([type="color"]),
+.fso-detached-section button:not(.fso-active),
+.fso-detached-section select,
+.fso-detached-section input:not([type="range"]):not([type="checkbox"]):not([type="color"]),
+#fso-toolbar > .fso-section .fso-matte-combo,
+.fso-detached-section .fso-matte-combo,
+#fso-toolbar > .fso-section .fso-overlay-dropzone,
+.fso-detached-section .fso-overlay-dropzone {
+  border-color: var(--cs-theme-border) !important;
+}
+#fso-toolbar .fso-section .fso-section-icon,
+.fso-detached-section .fso-section-icon,
+#fso-toolbar .fso-false-section .fso-section-icon,
+.fso-detached-section.fso-false-section .fso-section-icon {
+  color: var(--cs-theme-icons) !important;
+  background: var(--cs-theme-icon-tile) !important;
+}

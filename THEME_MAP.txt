@@ -1,0 +1,49 @@
+CineScan Theme Map — 2.97
+
+Theme Colors are now grouped semantically in Settings and persist under cinescan-theme-v1.
+Theme category order and color-role placement persist under cinescan-theme-layout-v1.
+
+Default category order
+1. Panels
+   - Background
+   - Main Panel
+   - Subpanels
+   - Hover Surface
+2. Text
+   - General Text
+   - Info Text
+   - Muted Text
+3. Icons
+   - Icons
+   - Icon Tile
+4. Accents
+   - Accent
+   - Hyper Accent
+   - Live / Status
+5. Borders
+   - SP Border
+   - Soft Border
+   - Control Border
+   - Strong Border
+6. Effects
+   - Glass Cast
+   - Shadow
+
+Behavior
+- Match all makes every color in a category match that category's first color.
+- Category Up/Down buttons rearrange the category order.
+- Drag the ⋮⋮ handle on any color role to move it into another category or reorder it within a category.
+- Copy layout for GPT copies the exact category order, role placement, role order, and current RGB values so the layout can be pasted back into ChatGPT.
+- Icons are controlled separately from Accent. Icon Tile independently controls the surface behind SP icons.
+- SP Border is controlled separately from Accent and also drives the normal borders of controls inside SPs.
+- General Text maps to the main readable text role.
+- Info Text maps to descriptions/supporting information.
+
+Legacy note
+Some one-off literal colors still exist in content.css, timeline-capture.css, and image-bank/styles.css. Continue migrating them into semantic tokens incrementally rather than doing a large risky replacement.
+
+
+CineScan 3.03 GIF Maker
+- GIF Maker SP mounts gif-maker.js/gif-maker.css into #fso-gif-maker-host.
+- Its UI colors inherit CineScan semantic theme tokens rather than a separate palette.
+- GIF Maker uses CineScan Target and clean capture via window.__cinescanGifMakerBridge.

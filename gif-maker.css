@@ -1,0 +1,2017 @@
+#gmp-root {
+  /* CineScan semantic theme aliases. These inherit directly when the GIF Maker
+     is mounted inside CineScan, and fall back to the current CineScan 2.98 defaults
+     while the playground is running by itself. */
+  --gmp-bg: var(--cs-theme-background, #0a0c11);
+  --gmp-panel: var(--cs-theme-panel, #12151d);
+  --gmp-panel-2: var(--cs-theme-control, #1b1e27);
+  --gmp-control-hover: var(--cs-theme-control-hover, #242834);
+  --gmp-border-soft: var(--cs-theme-border-soft, rgba(187,199,224,.09));
+  --gmp-border: var(--cs-theme-border, rgba(187,199,224,.14));
+  --gmp-border-strong: var(--cs-theme-border-strong, rgba(187,199,224,.24));
+  --gmp-sp-border: var(--cs-theme-sp-border, rgba(187,199,224,.14));
+  --gmp-text: var(--cs-theme-text, rgba(232,235,244,.80));
+  --gmp-text-strong: var(--cs-theme-text-strong, rgba(250,251,255,.96));
+  --gmp-muted: var(--cs-theme-text-muted, rgba(208,213,226,.50));
+  --gmp-icons: var(--cs-theme-icons, #9b6cff);
+  --gmp-icon-tile: var(--cs-theme-icon-tile, rgba(155,108,255,.12));
+  --gmp-accent: var(--cs-theme-accent, #9b6cff);
+  --gmp-hyper-accent: var(--cs-theme-hyper-accent, #b995ff);
+  --gmp-green: var(--cs-theme-status-live, #67e27b);
+  --gmp-glass: var(--cs-theme-glass-cast, #7052b4);
+  --gmp-shadow: var(--cs-theme-shadow, rgba(0,0,0,.48));
+  --gmp-purple: var(--gmp-accent);
+  --gmp-purple-2: color-mix(in srgb, var(--gmp-accent) 76%, var(--gmp-bg));
+  --gmp-danger: var(--gmp-hyper-accent);
+}
+#gmp-root, #gmp-root * { box-sizing: border-box; }
+#gmp-root {
+  position: fixed;
+  z-index: 2147483646;
+  top: 18px;
+  right: 18px;
+  width: min(760px, calc(100vw - 36px));
+  max-height: calc(100vh - 36px);
+  color: var(--gmp-text);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  user-select: none;
+}
+
+#gmp-panel {
+  background:
+    radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--gmp-glass) 10%, transparent), transparent 27%),
+    linear-gradient(180deg, color-mix(in srgb, var(--gmp-panel) 98%, transparent), color-mix(in srgb, var(--gmp-bg) 99%, transparent));
+  border: 1px solid var(--gmp-border-strong);
+  border-radius: 18px;
+  box-shadow: 0 24px 80px var(--gmp-shadow), 0 1px 0 var(--gmp-border-soft) inset;
+  overflow: hidden;
+  backdrop-filter: blur(18px);
+}
+
+#gmp-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--gmp-border);
+  cursor: grab;
+}
+#gmp-head:active { cursor: grabbing; }
+.gmp-logo {
+  width: 30px; height: 30px;
+  display: grid; place-items: center;
+  border: 1px solid color-mix(in srgb, var(--gmp-accent) 32%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--gmp-accent) 8%, transparent);
+  color: var(--gmp-hyper-accent);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: .06em;
+}
+.gmp-title-wrap { min-width: 0; flex: 1; }
+.gmp-title { font-size: 15px; font-weight: 700; letter-spacing: .01em; }
+.gmp-subtitle { color: var(--gmp-muted); font-size: 11px; margin-top: 1px; }
+.gmp-version { color: var(--gmp-muted); font-size: 10px; margin-left: 5px; }
+.gmp-head-actions { display: flex; align-items: center; gap: 6px; }
+.gmp-icon-btn {
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--gmp-muted);
+  border-radius: 9px;
+  cursor: pointer;
+}
+.gmp-icon-btn:hover { background: color-mix(in srgb, var(--gmp-control-hover) 54%, transparent); color: var(--gmp-text-strong); }
+
+#gmp-body { padding: 12px; overflow: auto; max-height: calc(100vh - 92px); }
+#gmp-panel.gmp-collapsed #gmp-body { display: none; }
+
+.gmp-target-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--gmp-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gmp-panel-2) 52%, transparent);
+}
+.gmp-target-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gmp-muted); flex: 0 0 auto; }
+.gmp-target-dot.live { background: var(--gmp-green); box-shadow: 0 0 14px color-mix(in srgb, var(--gmp-green) 50%, transparent); }
+.gmp-target-text { flex: 1; min-width: 0; }
+.gmp-target-name { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gmp-target-meta { color: var(--gmp-muted); font-size: 10px; margin-top: 1px; }
+.gmp-small-btn {
+  border: 1px solid var(--gmp-border);
+  background: color-mix(in srgb, var(--gmp-panel-2) 72%, transparent);
+  color: var(--gmp-text);
+  border-radius: 9px;
+  min-height: 30px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+.gmp-small-btn:hover { background: color-mix(in srgb, var(--gmp-control-hover) 72%, transparent); }
+.gmp-target-actions { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
+.gmp-small-btn.accent { border-color: color-mix(in srgb, var(--gmp-accent) 28%, transparent); color: var(--gmp-hyper-accent); background: color-mix(in srgb, var(--gmp-accent) 6%, transparent); }
+.gmp-small-btn.accent:hover { background: color-mix(in srgb, var(--gmp-accent) 11%, transparent); }
+
+
+
+.gmp-debug-shell {
+  margin-bottom: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--gmp-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gmp-panel-2) 52%, transparent);
+}
+.gmp-debug-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gmp-debug-title {
+  color: var(--gmp-text);
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.gmp-preview-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.gmp-method-btn {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--gmp-border);
+  background: color-mix(in srgb, var(--gmp-panel-2) 72%, transparent);
+  color: var(--gmp-text);
+  cursor: pointer;
+}
+.gmp-method-btn:hover { background: color-mix(in srgb, var(--gmp-control-hover) 72%, transparent); }
+.gmp-method-btn.active {
+  border-color: color-mix(in srgb, var(--gmp-accent) 28%, transparent);
+  color: var(--gmp-hyper-accent);
+  background: color-mix(in srgb, var(--gmp-accent) 10%, transparent);
+}
+.gmp-debug-body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gmp-border-soft);
+}
+.gmp-debug-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 8px;
+}
+.gmp-debug-grid div {
+  min-width: 0;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: rgba(0,0,0,.18);
+  border: 1px solid color-mix(in srgb, var(--gmp-control-hover) 68%, transparent);
+}
+.gmp-debug-grid span {
+  display: block;
+  color: var(--gmp-muted);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.gmp-debug-grid strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--gmp-text);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gmp-debug-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.gmp-debug-error {
+  margin-top: 8px;
+  min-height: 16px;
+  color: var(--gmp-muted);
+  font-size: 10px;
+}
+.gmp-debug-error.has-error { color: var(--gmp-danger); }
+
+.gmp-section-label {
+  margin: 10px 2px 6px;
+  color: var(--gmp-muted);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .11em;
+}
+
+.gmp-preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--gmp-border);
+  background: #000;
+  height: 250px;
+}
+#gmp-preview-canvas { width: 100%; height: 100%; display: block; background: #000; }
+.gmp-preview-overlay {
+  position: absolute;
+  inset: auto 8px 8px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  pointer-events: none;
+}
+.gmp-time-chip, .gmp-badge {
+  padding: 4px 7px;
+  border-radius: 7px;
+  color: var(--gmp-text);
+  background: rgba(9,10,14,.74);
+  border: 1px solid var(--gmp-border-soft);
+  font-size: 10px;
+  backdrop-filter: blur(8px);
+}
+.gmp-badge { color: var(--gmp-green); }
+.gmp-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--gmp-muted);
+  font-size: 12px;
+  text-align: center;
+  padding: 30px;
+}
+
+.gmp-timeline-card {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--gmp-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gmp-panel-2) 52%, transparent);
+}
+.gmp-trim-head { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; font-size: 10px; }
+.gmp-trim-center { display: grid; justify-items: center; gap: 2px; }
+#gmp-play-label { color: var(--gmp-hyper-accent); font-weight: 700; }
+#gmp-length { color: var(--gmp-text-strong); font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+.gmp-trim-head > span:last-child { text-align: right; }
+.gmp-trim-label { color: var(--gmp-muted); }
+.gmp-trim-label b { color: var(--gmp-hyper-accent); font-weight: 700; margin-right: 4px; }
+
+#gmp-trimbar {
+  position: relative;
+  height: 34px;
+  margin: 6px 2px 0;
+  cursor: pointer;
+}
+#gmp-track {
+  position: absolute;
+  left: 0; right: 0; top: 15px;
+  height: 3px;
+  border-radius: 0;
+  background: var(--gmp-border-soft);
+}
+#gmp-range-fill {
+  position: absolute;
+  top: 12px;
+  height: 9px;
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--gmp-purple-2), var(--gmp-accent));
+  cursor: grab;
+}
+#gmp-range-fill.dragging { cursor: grabbing; box-shadow: 0 0 12px color-mix(in srgb, var(--gmp-accent) 35%, transparent); }
+.gmp-handle {
+  position: absolute;
+  top: 2px;
+  width: 2px;
+  height: 30px;
+  margin-left: -1px;
+  border: 0;
+  border-radius: 0;
+  background: var(--gmp-hyper-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--gmp-accent) 30%, transparent);
+  cursor: ew-resize;
+}
+.gmp-handle::before {
+  content: "";
+  position: absolute;
+  top: -1px; left: 50%;
+  width: 9px; height: 5px;
+  transform: translateX(-50%);
+  background: var(--gmp-hyper-accent);
+}
+.gmp-handle::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: -4px; right: -4px;
+}
+#gmp-playhead {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--gmp-hyper-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--gmp-hyper-accent) 45%, transparent);
+  cursor: ew-resize;
+}
+#gmp-playhead::before {
+  content: "";
+  position: absolute;
+  top: -1px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--gmp-hyper-accent);
+}
+.gmp-timeline-scale {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  margin: -1px 2px 3px;
+  color: var(--gmp-muted);
+  font-size: 9px;
+}
+.gmp-timeline-scale > span:last-child { text-align: right; }
+.gmp-frame-controls { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.gmp-frame-btn, .gmp-zoom-fit {
+  height: 23px; min-width: 31px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--gmp-border);
+  background: color-mix(in srgb, var(--gmp-panel-2) 72%, transparent);
+  color: var(--gmp-text);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.gmp-frame-btn:hover, .gmp-zoom-fit:hover { color: var(--gmp-text-strong); background: color-mix(in srgb, var(--gmp-control-hover) 68%, transparent); }
+#gmp-zoom-label { min-width: 62px; text-align: center; color: var(--gmp-muted); font-size: 8px; }
+.gmp-zoom-fit { color: var(--gmp-hyper-accent); }
+
+.gmp-thumb-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 7px;
+  padding: 5px;
+  border: 1px solid var(--gmp-border);
+  border-radius: 8px;
+  background: var(--gmp-bg);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--gmp-accent) 58%, transparent) color-mix(in srgb, var(--gmp-bg) 92%, transparent);
+}
+.gmp-thumb-row::-webkit-scrollbar { height: 7px; }
+.gmp-thumb-row::-webkit-scrollbar-track {
+  background: var(--gmp-bg);
+  border-radius: 999px;
+}
+.gmp-thumb-row::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--gmp-accent) 52%, transparent);
+  border: 1px solid var(--gmp-bg);
+  border-radius: 999px;
+}
+.gmp-thumb-row::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--gmp-accent) 72%, transparent);
+}
+.gmp-thumb {
+  position: relative;
+  height: 72px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--gmp-border);
+  border-radius: 7px;
+  background: var(--gmp-bg);
+  cursor: pointer;
+}
+.gmp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.gmp-thumb-placeholder { display:block; width:100%; height:100%; background:linear-gradient(135deg,var(--gmp-panel),var(--gmp-bg)); }
+.gmp-thumb-time {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: rgba(5,6,9,.72);
+  color: var(--gmp-text);
+  font-size: 8px;
+  line-height: 1;
+  pointer-events: none;
+}
+.gmp-thumb.active { box-shadow: 0 0 0 2px var(--gmp-purple) inset; }
+
+.gmp-range-hint {
+  color: var(--gmp-muted);
+  font-size: 9px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.gmp-transport {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-top: 9px;
+}
+.gmp-loop { display: inline-flex; align-items: center; gap: 6px; color: var(--gmp-text); width: fit-content; }
+.gmp-loop input { accent-color: var(--gmp-purple); }
+.gmp-play-group { display: flex; gap: 6px; justify-content: center; }
+.gmp-transport-btn {
+  width: 38px; height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--gmp-border);
+  background: color-mix(in srgb, var(--gmp-panel-2) 72%, transparent);
+  color: var(--gmp-text-strong);
+  cursor: pointer;
+}
+.gmp-transport-btn.primary { width: 46px; background: color-mix(in srgb, var(--gmp-accent) 9%, transparent); border-color: color-mix(in srgb, var(--gmp-accent) 25%, transparent); }
+.gmp-step { justify-self: end; }
+
+.gmp-settings-card {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--gmp-sp-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gmp-panel-2) 52%, transparent);
+}
+.gmp-settings-title {
+  margin: 0 0 8px 1px;
+  color: var(--gmp-hyper-accent);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+.gmp-settings-list {
+  overflow: hidden;
+  border: 1px solid var(--gmp-sp-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--gmp-bg) 35%, transparent);
+}
+.gmp-setting-row {
+  display: grid;
+  grid-template-columns: minmax(128px, .72fr) minmax(210px, 1.28fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 9px 10px;
+}
+.gmp-setting-row + .gmp-setting-row { border-top: 1px solid var(--gmp-border-soft); }
+.gmp-setting-copy {
+  display: grid;
+  grid-template-columns: 30px minmax(0,1fr);
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.gmp-setting-icon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--gmp-icons);
+  border: 1px solid var(--gmp-border);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--gmp-icon-tile) 62%, transparent);
+  font-size: 15px;
+}
+.gmp-setting-copy strong, .gmp-setting-copy small { display: block; }
+.gmp-setting-copy strong {
+  color: var(--gmp-text-strong);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .025em;
+}
+.gmp-setting-copy small { margin-top: 2px; color: var(--gmp-muted); font-size: 8px; }
+.gmp-setting-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid var(--gmp-sp-border);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--gmp-control) 60%, transparent);
+}
+.gmp-setting-options-two { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.gmp-setting-options button {
+  min-width: 0;
+  height: 34px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--gmp-text);
+  font: inherit;
+  font-size: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.gmp-setting-options button + button { border-left: 1px solid var(--gmp-border-soft); }
+.gmp-setting-options button:hover { background: color-mix(in srgb, var(--gmp-control-hover) 68%, transparent); }
+.gmp-setting-options button.active {
+  color: var(--gmp-text-strong);
+  background: color-mix(in srgb, var(--gmp-accent) 44%, var(--gmp-control));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gmp-hyper-accent) 68%, transparent);
+}
+.gmp-hidden-selects { display: none !important; }
+
+.gmp-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0,1fr));
+  align-items: stretch;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid var(--gmp-sp-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--gmp-panel-2) 46%, transparent);
+}
+.gmp-summary-item {
+  min-width: 0;
+  min-height: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  text-align: center;
+}
+.gmp-summary-item + .gmp-summary-item { border-left: 1px solid var(--gmp-border-soft); }
+.gmp-summary-item strong {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--gmp-text);
+  font-size: 9px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gmp-summary-item span {
+  color: var(--gmp-muted);
+  font-size: 7px;
+  letter-spacing: .055em;
+}
+.gmp-summary-item.warning strong, .gmp-summary-item.warning span { color: var(--gmp-danger); }
+
+.gmp-color-note { margin: 8px 2px -1px; color: var(--gmp-muted); font-size: 9px; }
+
+#gmp-export {
+  width: 100%; height: 42px;
+  margin-top: 10px;
+  border: 1px solid color-mix(in srgb, var(--gmp-accent) 42%, transparent);
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--gmp-accent), color-mix(in srgb, var(--gmp-accent) 78%, var(--gmp-bg)));
+  color: var(--gmp-text-strong);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--gmp-accent) 18%, transparent);
+}
+#gmp-export:hover { filter: brightness(1.06); }
+#gmp-export:disabled { opacity: .48; cursor: default; filter: none; }
+
+
+#gmp-length.warning {
+  color: var(--gmp-danger);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--gmp-danger) 18%, transparent);
+}
+.gmp-estimate.warning,
+.gmp-estimate.warning strong {
+  color: var(--gmp-danger);
+}
+
+#gmp-status {
+  margin: 0 2px 5px;
+  min-height: 0;
+  color: var(--gmp-muted);
+  font-size: 10px;
+}
+#gmp-status.error { color: var(--gmp-hyper-accent); }
+#gmp-status.good { color: var(--gmp-green); }
+
+@media (max-width: 700px) {
+  #gmp-root { left: 10px; right: 10px; width: auto; top: 10px; }
+  .gmp-preview { height: 210px; }
+  .gmp-target-row { align-items: flex-start; flex-wrap: wrap; }
+  .gmp-target-actions { width: 100%; }
+  .gmp-target-actions .gmp-small-btn { flex: 1; }
+  .gmp-setting-row { grid-template-columns: 1fr; gap: 7px; }
+  .gmp-debug-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+
+
+/* 0.4 protected-stream rendered-capture fallback. */
+body.gmp-capture-mode.gmp-site-max video {
+  position: relative !important;
+  z-index: 2147483646 !important;
+}
+body.gmp-capture-mode.gmp-site-max [data-testid*="control" i],
+body.gmp-capture-mode.gmp-site-max [data-testid*="scrim" i],
+body.gmp-capture-mode.gmp-site-max [data-testid*="overlay" i],
+body.gmp-capture-mode.gmp-site-max [class*="Controls"],
+body.gmp-capture-mode.gmp-site-max [class*="controls"],
+body.gmp-capture-mode.gmp-site-max [class*="Scrim"],
+body.gmp-capture-mode.gmp-site-max [class*="scrim"],
+body.gmp-capture-mode.gmp-site-max [class*="Gradient"],
+body.gmp-capture-mode.gmp-site-max [class*="gradient"] {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+/* 0.6 — stable no-seek live timeline canvases */
+.gmp-thumb-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* 0.12 interaction + preview mode refinements */
+.gmp-preview-warning {
+  margin: 8px 2px 4px;
+  color: var(--gmp-danger);
+  font-size: 10px;
+  line-height: 1.35;
+  font-weight: 650;
+}
+.gmp-preview-warning[hidden] { display: none !important; }
+
+#gmp-range-fill { z-index: 2; cursor: grab; }
+#gmp-range-fill.dragging { cursor: grabbing; }
+.gmp-handle { z-index: 4; cursor: ew-resize; }
+.gmp-handle::after { left: -4px; right: -4px; }
+#gmp-playhead { z-index: 5; cursor: default; }
+#gmp-playhead::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  right: -4px;
+}
+
+.gmp-thumb-row { align-items: start; }
+.gmp-thumb {
+  width: auto;
+  flex-shrink: 0;
+  height: auto;
+  aspect-ratio: var(--gmp-thumb-aspect, 1.7777778);
+}
+.gmp-thumb-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+
+/* 0.18 — precise trim interaction + compact standard control strip */
+#gmp-panel { border-color: var(--gmp-sp-border); }
+.gmp-target-row, .gmp-timeline-card, .gmp-thumb-row, .gmp-settings-card, .gmp-settings-list, .gmp-setting-options, .gmp-summary-strip,
+.gmp-small-btn, .gmp-frame-btn, .gmp-transport-btn { border-color: var(--gmp-sp-border); }
+.gmp-logo {
+  color: var(--gmp-icons);
+  background: var(--gmp-icon-tile);
+  border-color: color-mix(in srgb, var(--gmp-icon-tile) 72%, var(--gmp-sp-border));
+}
+#gmp-range-fill {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gmp-accent) 76%, var(--gmp-bg)), var(--gmp-accent));
+}
+.gmp-handle { background: var(--gmp-hyper-accent); box-shadow: 0 0 8px color-mix(in srgb, var(--gmp-hyper-accent) 30%, transparent); }
+.gmp-handle::before { background: var(--gmp-hyper-accent); }
+#gmp-playhead { background: var(--gmp-hyper-accent); box-shadow: 0 0 10px color-mix(in srgb, var(--gmp-hyper-accent) 42%, transparent); }
+#gmp-playhead::before { border-top-color: var(--gmp-hyper-accent); }
+#gmp-scale-ruler {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: visible;
+}
+.gmp-scale-tick {
+  position: absolute;
+  top: 13px;
+  width: 1px;
+  height: 5px;
+  transform: translateX(-.5px);
+  background: color-mix(in srgb, var(--gmp-text-strong) 38%, transparent);
+}
+.gmp-scale-tick.major {
+  top: 10px;
+  height: 11px;
+  background: color-mix(in srgb, var(--gmp-text-strong) 70%, transparent);
+}
+.gmp-scale-tick em {
+  position: absolute;
+  top: 13px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--gmp-text-muted, var(--gmp-muted));
+  font-size: 7px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: .9;
+}
+.gmp-scale-tick.endpoint em {
+  transform: translateX(-100%);
+  color: var(--gmp-text);
+}
+
+
+/* CineScan 3.03 — embedded GIF Maker SP */
+#fso-gif-maker-host { width: 100%; min-width: 0; }
+#fso-gif-maker-host #gmp-root.gmp-embedded {
+  position: static !important; inset: auto !important; width: 100% !important;
+  max-width: none !important; max-height: none !important; font-size: 11px !important;
+  color: var(--cs-theme-text) !important;
+}
+#fso-gif-maker-host .gmp-embedded #gmp-panel {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; backdrop-filter: none !important; overflow: visible !important;
+}
+#fso-gif-maker-host .gmp-embedded #gmp-head { display: none !important; }
+#fso-gif-maker-host .gmp-embedded #gmp-body { padding: 0 !important; max-height: none !important; overflow: visible !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-target-row,
+#fso-gif-maker-host .gmp-embedded .gmp-timeline-card,
+#fso-gif-maker-host .gmp-embedded .gmp-thumb-row,
+#fso-gif-maker-host .gmp-embedded .gmp-small-btn,
+#fso-gif-maker-host .gmp-embedded .gmp-frame-btn,
+#fso-gif-maker-host .gmp-embedded .gmp-transport-btn,
+#fso-gif-maker-host .gmp-embedded #gmp-export { border-color: var(--cs-theme-sp-border) !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-target-row,
+#fso-gif-maker-host .gmp-embedded .gmp-timeline-card { background: color-mix(in srgb, var(--cs-theme-control) 62%, transparent) !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-target-row { align-items: flex-start !important; flex-wrap: wrap !important; }
+#fso-gif-maker-host .gmp-embedded #gmp-retarget { display: none !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-target-actions { width: 100% !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-target-actions .gmp-small-btn { flex: 1 !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-preview { height: 176px !important; border-color: var(--cs-theme-sp-border) !important; background: var(--cs-theme-background) !important; }
+#fso-gif-maker-host .gmp-embedded #gmp-preview-canvas { background: var(--cs-theme-background) !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-settings-card,
+#fso-gif-maker-host .gmp-embedded .gmp-settings-list,
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options,
+#fso-gif-maker-host .gmp-embedded .gmp-summary-strip { border-color: var(--cs-theme-sp-border) !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-settings-card { padding: 8px !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-setting-row {
+  grid-template-columns: 1fr !important;
+  gap: 7px !important;
+  min-height: 0 !important;
+  padding: 8px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-copy { grid-template-columns: 26px minmax(0,1fr) !important; gap: 7px !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-setting-icon { width: 26px !important; height: 26px !important; font-size: 13px !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options button { height: 31px !important; font-size: 8.5px !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-summary-item { min-height: 38px !important; padding: 5px 2px !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-summary-item strong { font-size: 8px !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-summary-item span { font-size: 6px !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-transport { grid-template-columns: 1fr !important; justify-items: stretch !important; gap: 7px !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-loop { justify-self: start !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-play-group { justify-self: center !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-range-hint { justify-self: stretch !important; text-align: center !important; font-size: 8px !important; }
+#fso-gif-maker-host .gmp-embedded #gmp-export {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cs-theme-accent) 82%, var(--cs-theme-background)), var(--cs-theme-accent)) !important;
+  color: var(--cs-theme-text-strong) !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-badge,
+#fso-gif-maker-host .gmp-embedded #gmp-status.good { color: var(--cs-theme-status-live) !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-preview-warning,
+#fso-gif-maker-host .gmp-embedded #gmp-status.error { color: var(--cs-theme-hyper-accent) !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-thumb-row::-webkit-scrollbar-track { background: color-mix(in srgb, var(--cs-theme-control) 72%, transparent) !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-thumb-row::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--cs-theme-border-strong) 80%, var(--cs-theme-control-hover)) !important; }
+
+
+/* CineScan 3.04 — GIF Maker precision UI pass
+   Locked to the approved layout: uniform spacing, single-choice segmented menus,
+   readable status data, and one visual system for all GIF settings. */
+.gmp-setting-icon svg,
+.gmp-summary-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gmp-settings-card {
+  padding: 12px;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--gmp-panel-2) 58%, transparent),
+      color-mix(in srgb, var(--gmp-panel) 72%, transparent));
+}
+.gmp-settings-title {
+  margin: 1px 2px 11px;
+  color: var(--gmp-hyper-accent);
+  font-size: 10.5px;
+  font-weight: 760;
+  letter-spacing: .065em;
+}
+.gmp-settings-list {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gmp-bg) 24%, transparent);
+}
+.gmp-setting-row {
+  min-height: 66px;
+  padding: 11px 12px;
+  gap: 14px;
+}
+.gmp-setting-copy {
+  grid-template-columns: 32px minmax(0,1fr);
+  gap: 10px;
+}
+.gmp-setting-icon {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 10px;
+  color: var(--gmp-hyper-accent);
+  background: color-mix(in srgb, var(--gmp-icon-tile) 72%, transparent);
+}
+.gmp-setting-copy strong {
+  font-size: 11px;
+  line-height: 1.15;
+  letter-spacing: .018em;
+}
+.gmp-setting-copy small {
+  margin-top: 3px;
+  font-size: 9px;
+  line-height: 1.25;
+}
+.gmp-setting-options {
+  border-radius: 10px;
+  border-color: color-mix(in srgb, var(--gmp-sp-border) 112%, transparent);
+  background: color-mix(in srgb, var(--gmp-control) 66%, transparent);
+}
+.gmp-setting-options button {
+  height: 38px;
+  padding: 0 9px;
+  font-size: 10px;
+  font-weight: 590;
+  color: color-mix(in srgb, var(--gmp-text) 94%, transparent);
+  transition: background .14s ease, color .14s ease, box-shadow .14s ease;
+}
+.gmp-setting-options button.active {
+  color: var(--gmp-text-strong);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--gmp-accent) 58%, var(--gmp-control)),
+    color-mix(in srgb, var(--gmp-accent) 44%, var(--gmp-control)));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gmp-hyper-accent) 82%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 10%, transparent);
+}
+
+.gmp-summary-strip {
+  margin-top: 10px;
+  min-height: 58px;
+  border-radius: 12px;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--gmp-panel-2) 56%, transparent),
+    color-mix(in srgb, var(--gmp-panel) 68%, transparent));
+}
+.gmp-summary-item {
+  min-height: 58px;
+  gap: 2px;
+  padding: 7px 4px 6px;
+}
+.gmp-summary-icon {
+  width: 15px;
+  height: 15px;
+  padding: 1px;
+  color: var(--gmp-hyper-accent);
+  margin-bottom: 1px;
+  flex: 0 0 auto;
+}
+.gmp-summary-item strong {
+  font-size: 10px;
+  line-height: 1.15;
+  font-weight: 650;
+  color: var(--gmp-text-strong);
+}
+.gmp-summary-item > span:last-child {
+  font-size: 7.5px;
+  line-height: 1.1;
+  letter-spacing: .045em;
+  color: color-mix(in srgb, var(--gmp-muted) 96%, transparent);
+}
+.gmp-color-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 10px 4px 0;
+  color: color-mix(in srgb, var(--gmp-text) 76%, transparent);
+  font-size: 10px;
+  line-height: 1.38;
+}
+.gmp-note-icon {
+  width: 15px;
+  height: 15px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  margin-top: 0;
+  border: 1px solid color-mix(in srgb, var(--gmp-text) 55%, transparent);
+  border-radius: 50%;
+  color: color-mix(in srgb, var(--gmp-text) 82%, transparent);
+  font-size: 8.5px;
+  font-weight: 750;
+  font-style: normal;
+}
+#gmp-export {
+  height: 44px;
+  margin-top: 11px;
+  border-radius: 10px;
+  font-size: 10.5px;
+  letter-spacing: .005em;
+}
+
+/* The CineScan Main Panel is intentionally narrow. Stack the copy above the
+   segmented selector here, while preserving the same spacing rhythm as the
+   wide approved mockup. */
+#fso-gif-maker-host .gmp-embedded .gmp-settings-card {
+  padding: 10px !important;
+  border-radius: 12px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-settings-title {
+  margin: 1px 1px 9px !important;
+  font-size: 10px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-settings-list {
+  border-radius: 10px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-row {
+  grid-template-columns: 1fr !important;
+  gap: 9px !important;
+  min-height: 0 !important;
+  padding: 10px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-copy {
+  grid-template-columns: 28px minmax(0,1fr) !important;
+  gap: 8px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-icon {
+  width: 28px !important;
+  height: 28px !important;
+  padding: 6px !important;
+  font-size: 0 !important;
+  border-radius: 9px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-copy strong {
+  font-size: 10px !important;
+  line-height: 1.12 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-copy small {
+  margin-top: 3px !important;
+  font-size: 8.5px !important;
+  line-height: 1.2 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options {
+  border-radius: 9px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options button {
+  height: 34px !important;
+  padding: 0 6px !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-summary-strip {
+  margin-top: 9px !important;
+  min-height: 54px !important;
+  border-radius: 10px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-summary-item {
+  min-height: 54px !important;
+  gap: 2px !important;
+  padding: 6px 2px 5px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-summary-icon {
+  width: 13px !important;
+  height: 13px !important;
+  margin-bottom: 1px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-summary-item strong {
+  font-size: 9px !important;
+  line-height: 1.12 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-summary-item > span:last-child {
+  font-size: 7px !important;
+  line-height: 1.08 !important;
+  letter-spacing: .025em !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-color-note {
+  gap: 6px !important;
+  margin: 9px 3px 0 !important;
+  font-size: 9.5px !important;
+  line-height: 1.35 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-note-icon {
+  width: 14px !important;
+  height: 14px !important;
+  font-size: 8px !important;
+}
+#fso-gif-maker-host .gmp-embedded #gmp-export {
+  height: 43px !important;
+  margin-top: 10px !important;
+  border-radius: 9px !important;
+  font-size: 10px !important;
+}
+
+/* CineScan 3.05 — Geist-style Switch controls for GIF SP selections.
+   The project stays dependency-free: these mirror the Switch / SwitchControl
+   interaction and geometry natively inside the extension. */
+.gmp-setting-options.gmp-switch {
+  display: grid;
+  gap: 3px;
+  padding: 3px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--gmp-sp-border) 108%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--gmp-control) 76%, var(--gmp-bg));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 3%, transparent);
+}
+.gmp-setting-options.gmp-switch .gmp-switch-control,
+.gmp-setting-options.gmp-switch .gmp-switch-control + .gmp-switch-control {
+  min-width: 0;
+  border: 0;
+  border-left: 0;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  color: color-mix(in srgb, var(--gmp-text) 76%, transparent);
+}
+.gmp-setting-options.gmp-switch .gmp-switch-control:hover {
+  background: color-mix(in srgb, var(--gmp-control-hover) 52%, transparent);
+  color: var(--gmp-text);
+}
+.gmp-setting-options.gmp-switch .gmp-switch-control.active,
+.gmp-setting-options.gmp-switch .gmp-switch-control[aria-checked="true"] {
+  color: var(--gmp-text-strong);
+  background: color-mix(in srgb, var(--gmp-accent) 44%, var(--gmp-control));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gmp-hyper-accent) 72%, transparent),
+    0 1px 2px color-mix(in srgb, black 24%, transparent);
+}
+.gmp-setting-options.gmp-switch .gmp-switch-control:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--gmp-hyper-accent) 82%, transparent);
+  outline-offset: 1px;
+}
+
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch {
+  gap: 2px !important;
+  padding: 2px !important;
+  border-radius: 9px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch .gmp-switch-control {
+  height: 32px !important;
+  border-radius: 7px !important;
+  font-size: 9px !important;
+}
+
+/* CineScan 3.06 — unified borders + larger, consistent GIF settings type. */
+#gmp-root {
+  --gmp-border-soft: var(--cs-theme-border, rgba(187,199,224,.14));
+  --gmp-border: var(--cs-theme-border, rgba(187,199,224,.14));
+  --gmp-border-strong: var(--cs-theme-border, rgba(187,199,224,.14));
+}
+#fso-gif-maker-host .gmp-embedded .gmp-settings-title {
+  font-size: 11px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-copy strong {
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-copy small {
+  font-size: 9.5px !important;
+  line-height: 1.3 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options button,
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch .gmp-switch-control {
+  font-size: 10px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-summary-item strong {
+  font-size: 10px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-summary-item > span:last-child {
+  font-size: 8.5px !important;
+  line-height: 1.15 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-color-note {
+  font-size: 10.5px !important;
+  line-height: 1.4 !important;
+}
+#fso-gif-maker-host .gmp-embedded #gmp-export {
+  font-size: 10.5px !important;
+}
+
+
+/* CineScan 3.07 — compact GIF SP. One-line settings labels, tighter preview,
+   minimal export readout, and visible controls sized for the Main Panel. */
+#fso-gif-maker-host .gmp-embedded .gmp-preview {
+  height: 148px !important;
+  border-radius: 9px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-section-label {
+  margin: 6px 2px 4px !important;
+  font-size: 9.5px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-target-row {
+  gap: 7px !important;
+  margin-bottom: 6px !important;
+  padding: 7px 8px !important;
+  border-radius: 9px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-target-meta {
+  font-size: 9.5px !important;
+}
+#fso-gif-maker-host .gmp-embedded #gmp-status {
+  margin: 0 2px 3px !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-preview-warning {
+  margin: 5px 2px 3px !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-timeline-card {
+  margin-top: 6px !important;
+  padding: 7px 8px !important;
+  border-radius: 9px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-trim-head {
+  gap: 5px !important;
+  font-size: 9.5px !important;
+}
+#fso-gif-maker-host .gmp-embedded #gmp-trimbar {
+  margin-top: 3px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-timeline-scale {
+  min-height: 23px !important;
+  margin-bottom: 1px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-thumb-row {
+  gap: 4px !important;
+  margin-top: 4px !important;
+  padding: 4px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-thumb {
+  height: 62px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-transport {
+  display: grid !important;
+  grid-template-columns: auto auto minmax(0,1fr) !important;
+  align-items: center !important;
+  justify-items: start !important;
+  gap: 7px !important;
+  margin-top: 5px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-loop {
+  justify-self: start !important;
+  font-size: 10px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-play-group {
+  justify-self: start !important;
+  gap: 4px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-play-group #gmp-play[hidden] {
+  display: none !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-transport-btn {
+  width: 30px !important;
+  height: 26px !important;
+  border-radius: 7px !important;
+  padding: 0 !important;
+  font-size: 10px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-range-hint {
+  justify-self: end !important;
+  text-align: right !important;
+  font-size: 8.5px !important;
+  line-height: 1.15 !important;
+}
+
+#fso-gif-maker-host .gmp-embedded .gmp-settings-card {
+  margin-top: 7px !important;
+  padding: 7px !important;
+  border-radius: 10px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-settings-title {
+  margin: 0 1px 6px !important;
+  font-size: 11.5px !important;
+  letter-spacing: .055em !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-settings-list {
+  border-radius: 9px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-row {
+  grid-template-columns: 1fr !important;
+  gap: 5px !important;
+  min-height: 0 !important;
+  padding: 6px 7px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-copy {
+  grid-template-columns: 22px minmax(0,1fr) !important;
+  gap: 7px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-icon {
+  width: 22px !important;
+  height: 22px !important;
+  padding: 4px !important;
+  border-radius: 7px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-copy strong {
+  font-size: 11.5px !important;
+  line-height: 1.1 !important;
+  letter-spacing: .02em !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-copy small {
+  display: none !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch {
+  gap: 2px !important;
+  padding: 2px !important;
+  border-radius: 8px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options button,
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch .gmp-switch-control {
+  height: 29px !important;
+  padding: 0 5px !important;
+  border-radius: 6px !important;
+  font-size: 10.5px !important;
+}
+
+/* Export summary is deliberately a readout, not a second control bar. */
+.gmp-summary-strip,
+#fso-gif-maker-host .gmp-embedded .gmp-summary-strip {
+  display: block !important;
+  min-height: 0 !important;
+  margin-top: 6px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--gmp-panel-2) 40%, transparent) !important;
+}
+.gmp-summary-line,
+#fso-gif-maker-host .gmp-embedded .gmp-summary-line {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 0 !important;
+  min-height: 28px !important;
+  padding: 4px 7px !important;
+  color: var(--gmp-muted) !important;
+  font-size: 9.5px !important;
+  line-height: 1.2 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.gmp-summary-line > *,
+#fso-gif-maker-host .gmp-embedded .gmp-summary-line > * {
+  min-width: 0 !important;
+  color: var(--gmp-text) !important;
+  font-size: inherit !important;
+  font-weight: 560 !important;
+  white-space: nowrap !important;
+}
+.gmp-summary-line > * + *::before,
+#fso-gif-maker-host .gmp-embedded .gmp-summary-line > * + *::before {
+  content: "·" !important;
+  display: inline-block !important;
+  margin: 0 5px !important;
+  color: var(--gmp-muted) !important;
+}
+.gmp-summary-line #gmp-estimate,
+#fso-gif-maker-host .gmp-embedded .gmp-summary-line #gmp-estimate {
+  color: var(--gmp-hyper-accent) !important;
+  font-weight: 650 !important;
+}
+.gmp-summary-line #gmp-estimate.warning,
+#fso-gif-maker-host .gmp-embedded .gmp-summary-line #gmp-estimate.warning {
+  color: var(--gmp-danger) !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-color-note {
+  gap: 5px !important;
+  margin: 6px 3px 0 !important;
+  font-size: 10px !important;
+  line-height: 1.3 !important;
+}
+#fso-gif-maker-host .gmp-embedded #gmp-export {
+  height: 38px !important;
+  margin-top: 7px !important;
+  font-size: 11px !important;
+}
+
+
+/* CineScan 3.08 — restore the centered GIF transport directly beneath the
+   frame-nudge controls. The source player already drives the playhead, so the
+   redundant "Set range from playhead" action is removed from the embedded SP. */
+.gmp-play-group-inline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 4px auto 5px;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-target-actions {
+  display: none !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-play-group-inline {
+  display: flex !important;
+  justify-self: center !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  width: fit-content !important;
+  margin: 3px auto 4px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-play-group-inline #gmp-play {
+  display: grid !important;
+  place-items: center !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-transport {
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  align-items: center !important;
+  justify-items: start !important;
+  gap: 7px !important;
+  margin-top: 4px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-transport .gmp-range-hint {
+  justify-self: end !important;
+  text-align: right !important;
+}
+
+/* CineScan 3.09 — bare timeline controls + true sliding segmented selectors. */
+/* The frame nudges and transport are intentionally icon/text-only, not pills. */
+#fso-gif-maker-host .gmp-embedded .gmp-frame-btn,
+#fso-gif-maker-host .gmp-embedded .gmp-transport-btn,
+.gmp-frame-btn,
+.gmp-transport-btn {
+  min-width: 27px !important;
+  width: auto !important;
+  height: 25px !important;
+  padding: 0 4px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--gmp-text) !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-transport-btn.primary,
+.gmp-transport-btn.primary {
+  min-width: 31px !important;
+  color: var(--gmp-text-strong) !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-frame-btn:hover,
+#fso-gif-maker-host .gmp-embedded .gmp-transport-btn:hover,
+.gmp-frame-btn:hover,
+.gmp-transport-btn:hover {
+  color: var(--gmp-hyper-accent) !important;
+  background: transparent !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-frame-controls,
+#fso-gif-maker-host .gmp-embedded .gmp-play-group-inline {
+  gap: 7px !important;
+}
+
+/* One movable highlight pill sits behind each segmented switch group. */
+.gmp-setting-options.gmp-switch,
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch {
+  --gmp-switch-count: 3;
+  --gmp-switch-index: 0;
+  position: relative !important;
+  isolation: isolate !important;
+  display: grid !important;
+  grid-template-columns: repeat(var(--gmp-switch-count), minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  padding: 2px !important;
+  overflow: hidden !important;
+  border-radius: 9px !important;
+}
+.gmp-setting-options.gmp-switch::before,
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / var(--gmp-switch-count));
+  transform: translateX(calc(var(--gmp-switch-index) * 100%));
+  border: 1px solid color-mix(in srgb, var(--gmp-hyper-accent) 70%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--gmp-accent) 42%, var(--gmp-control));
+  box-shadow: 0 1px 2px color-mix(in srgb, black 22%, transparent);
+  transition: transform 160ms cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+.gmp-setting-options.gmp-switch .gmp-switch-control,
+.gmp-setting-options.gmp-switch .gmp-switch-control.active,
+.gmp-setting-options.gmp-switch .gmp-switch-control[aria-checked="true"],
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch .gmp-switch-control,
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch .gmp-switch-control.active,
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch .gmp-switch-control[aria-checked="true"] {
+  position: relative !important;
+  z-index: 1 !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.gmp-setting-options.gmp-switch .gmp-switch-control.active,
+.gmp-setting-options.gmp-switch .gmp-switch-control[aria-checked="true"],
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch .gmp-switch-control.active,
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch .gmp-switch-control[aria-checked="true"] {
+  color: var(--gmp-text-strong) !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch .gmp-switch-control {
+  font-size: 10.5px !important;
+}
+
+/* The bottom strip stays one ultra-minimal line, now including duration. */
+.gmp-summary-line,
+#fso-gif-maker-host .gmp-embedded .gmp-summary-line {
+  min-height: 25px !important;
+  padding: 3px 6px !important;
+  font-size: 9.5px !important;
+}
+.gmp-summary-line > * + *::before,
+#fso-gif-maker-host .gmp-embedded .gmp-summary-line > * + *::before {
+  margin: 0 4px !important;
+}
+#gmp-status:empty,
+#fso-gif-maker-host .gmp-embedded #gmp-status:empty {
+  display: none !important;
+}
+/* Use explicit positions for the moving selector so it stays reliable in Chrome. */
+.gmp-setting-options.gmp-switch::before,
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch::before {
+  width: calc(33.333333% - 1.333333px) !important;
+  transform: translateX(0) !important;
+}
+.gmp-setting-options.gmp-switch[data-active-index="1"]::before,
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch[data-active-index="1"]::before {
+  transform: translateX(100%) !important;
+}
+.gmp-setting-options.gmp-switch[data-active-index="2"]::before,
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch[data-active-index="2"]::before {
+  transform: translateX(200%) !important;
+}
+
+
+/* CineScan 3.10 — compact targetless GIF SP and quality help. */
+#fso-gif-maker-host .gmp-embedded .gmp-target-row,
+.gmp-embedded .gmp-target-row {
+  display: none !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-frame-controls-minimal,
+.gmp-frame-controls-minimal {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  gap: 0 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-frame-controls-minimal #gmp-zoom-label,
+.gmp-frame-controls-minimal #gmp-zoom-label {
+  font-size: 8.5px !important;
+  color: var(--gmp-muted) !important;
+  white-space: nowrap !important;
+}
+/* Native title tooltips carry the simple Low / Medium / High color-data details. */
+#fso-gif-maker-host .gmp-embedded [data-setting="quality"],
+[data-setting="quality"] {
+  cursor: help !important;
+}
+
+
+/* CineScan 3.11 — simplified trim metadata + optional thumbnail timeline. */
+#gmp-root:not(.gmp-thumbnails-enabled) .gmp-thumb-row,
+#fso-gif-maker-host #gmp-root:not(.gmp-thumbnails-enabled) .gmp-thumb-row {
+  display: none !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-trim-head {
+  grid-template-columns: 1fr auto 1fr !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-trim-label {
+  font-size: 9px !important;
+  letter-spacing: .065em !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-trim-label b {
+  margin-right: 0 !important;
+}
+/* Keep the optional thumbnail scroller native and isolated from the MP. */
+#fso-gif-maker-host .gmp-embedded.gmp-thumbnails-enabled .gmp-thumb-row {
+  overscroll-behavior-x: contain !important;
+  scroll-behavior: auto !important;
+  touch-action: pan-x !important;
+}
+
+
+/* CineScan 3.12 — stripped trim metadata + Quick GIF guidance. */
+#fso-gif-maker-host .gmp-embedded .gmp-trim-head {
+  display: flex !important;
+  justify-content: center !important;
+  padding: 3px 0 7px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-trim-center {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-timeline-scale,
+#fso-gif-maker-host .gmp-embedded .gmp-trim-label { display: none !important; }
+#fso-gif-maker-host .gmp-embedded #gmp-trimbar { margin-bottom: 5px !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-play-group-inline { margin-top: 2px !important; }
+#fso-gif-maker-host .gmp-embedded .gmp-quickgif-note {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  margin: 0 0 7px !important;
+  padding: 7px 8px !important;
+  border: 1px solid color-mix(in srgb, var(--cs-theme-border) 82%, transparent) !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--cs-theme-control) 52%, transparent) !important;
+  color: var(--cs-theme-text-muted) !important;
+  font-size: 9.5px !important;
+  line-height: 1.35 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-quickgif-note strong {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  gap: 5px !important;
+  color: var(--cs-theme-text-strong) !important;
+  font-size: 9.5px !important;
+  white-space: nowrap !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-quickgif-note kbd {
+  padding: 2px 5px !important;
+  border: 1px solid var(--cs-theme-sp-border) !important;
+  border-radius: 5px !important;
+  background: var(--cs-theme-control) !important;
+  color: var(--cs-theme-hyper-accent) !important;
+  font: inherit !important;
+  font-weight: 750 !important;
+}
+
+
+/* CineScan 3.13 — readable trim endpoints + compact export metadata. */
+#gmp-trimbar { height: 43px !important; }
+.gmp-handle { height: 24px !important; }
+#gmp-playhead { bottom: 15px !important; }
+.gmp-scale-tick.major { height: 9px !important; }
+.gmp-scale-tick em {
+  top: 18px !important;
+  font-size: 8.5px !important;
+  line-height: 1 !important;
+  opacity: .96 !important;
+}
+.gmp-scale-tick.endpoint em {
+  transform: translateX(-50%) !important;
+  color: var(--gmp-text) !important;
+}
+#gmp-export-time { color: var(--gmp-muted) !important; white-space: nowrap !important; }
+
+
+/* CineScan 3.20 — shared save-directory readout inside GIF Maker. */
+.gmp-save-location {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+}
+.gmp-save-location-main {
+  display: grid;
+  grid-template-columns: 22px minmax(0,1fr);
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid var(--gmp-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gmp-control) 76%, transparent);
+  color: var(--gmp-text);
+  text-align: left;
+  box-shadow: none;
+}
+.gmp-save-location-main:hover { background: var(--gmp-control-hover); }
+.gmp-save-location-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--gmp-hyper-accent);
+  font-size: 17px;
+}
+.gmp-save-location-copy { display: grid; gap: 1px; min-width: 0; }
+.gmp-save-location-copy small {
+  color: var(--gmp-muted);
+  font-size: 8.5px;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.gmp-save-location-copy strong {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--gmp-text-strong);
+  font-size: 10px;
+  font-weight: 580;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gmp-save-location-change {
+  min-height: 36px;
+  padding: 0 9px;
+  border: 1px solid var(--gmp-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gmp-text);
+  box-shadow: none;
+  font-size: 9.5px;
+  font-weight: 600;
+}
+.gmp-save-location-change:hover { background: var(--gmp-control-hover); color: var(--gmp-text-strong); }
+
+
+/* CineScan 3.22 — refined save location + GIF capture preflight. */
+.gmp-save-location-title {
+  margin: 10px 3px 5px;
+  color: var(--gmp-muted);
+  font-size: 9.5px;
+  font-weight: 760;
+  letter-spacing: .055em;
+}
+.gmp-save-location {
+  grid-template-columns: minmax(0,1fr) 78px !important;
+  gap: 7px !important;
+  margin-top: 0 !important;
+  padding: 6px !important;
+  border: 1px solid var(--gmp-border) !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--gmp-control) 50%, transparent) !important;
+}
+.gmp-save-location-main {
+  grid-template-columns: 38px minmax(0,1fr) !important;
+  gap: 9px !important;
+  min-height: 48px !important;
+  padding: 4px 6px !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+}
+.gmp-save-location-main:hover { background: color-mix(in srgb, var(--gmp-control-hover) 70%, transparent) !important; }
+.gmp-save-location-icon {
+  width: 36px !important;
+  height: 36px !important;
+  border: 1px solid var(--gmp-border) !important;
+  border-radius: 9px !important;
+  background: color-mix(in srgb, var(--gmp-control) 76%, transparent) !important;
+}
+.gmp-save-location-icon svg { width: 22px; height: 22px; }
+.gmp-save-location-copy strong {
+  font-size: 12.5px !important;
+  font-weight: 620 !important;
+  line-height: 1.25 !important;
+}
+.gmp-save-location-change {
+  min-height: 48px !important;
+  padding: 0 10px !important;
+  border-radius: 9px !important;
+  font-size: 11.5px !important;
+  color: var(--gmp-hyper-accent) !important;
+}
+.gmp-capture-preflight {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(4,5,8,.72);
+  backdrop-filter: blur(8px);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.gmp-capture-preflight-dialog {
+  width: min(390px, calc(100vw - 36px));
+  padding: 18px;
+  border: 1px solid var(--gmp-sp-border, rgba(187,199,224,.18));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--gmp-panel, #12151d) 97%, #000);
+  color: var(--gmp-text, rgba(232,235,244,.88));
+  box-shadow: 0 24px 72px rgba(0,0,0,.58);
+}
+.gmp-capture-preflight-kicker { color: var(--gmp-hyper-accent, #b995ff); font-size: 10px; font-weight: 800; letter-spacing: .075em; }
+.gmp-capture-preflight-title { margin-top: 4px; color: var(--gmp-text-strong, #fff); font-size: 18px; font-weight: 760; }
+.gmp-capture-preflight-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 14px; overflow: hidden; border: 1px solid var(--gmp-border); border-radius: 11px; background: var(--gmp-border); }
+.gmp-capture-preflight-stats > div { display: grid; gap: 3px; padding: 10px 11px; background: var(--gmp-control); }
+.gmp-capture-preflight-stats span { color: var(--gmp-muted); font-size: 9.5px; font-weight: 650; }
+.gmp-capture-preflight-stats strong { color: var(--gmp-text-strong); font-size: 13px; font-weight: 680; }
+.gmp-capture-preflight-note { display: grid; gap: 4px; margin-top: 12px; padding: 11px 12px; border-left: 2px solid var(--gmp-hyper-accent); background: color-mix(in srgb, var(--gmp-hyper-accent) 7%, transparent); }
+.gmp-capture-preflight-note strong { color: var(--gmp-text-strong); font-size: 12px; }
+.gmp-capture-preflight-note span { color: var(--gmp-text); font-size: 11px; line-height: 1.45; }
+.gmp-capture-preflight-dismiss { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--gmp-text); font-size: 11px; cursor: pointer; }
+.gmp-capture-preflight-dismiss input { accent-color: var(--gmp-accent); }
+.gmp-capture-preflight-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.gmp-capture-preflight-actions button { min-height: 38px; border: 1px solid var(--gmp-border); border-radius: 9px; font-size: 11.5px; font-weight: 680; }
+.gmp-preflight-cancel { background: transparent; color: var(--gmp-text); }
+.gmp-preflight-confirm { background: var(--gmp-accent); color: #fff; border-color: var(--gmp-accent) !important; }
+.gmp-capture-preflight-foot { margin-top: 9px; color: var(--gmp-muted); font-size: 9.5px; line-height: 1.4; }
+
+.gmp-capture-preflight, .gmp-capture-preflight * { box-sizing: border-box; }
+
+/* CineScan 3.30 — compact GIF settings + persistent timeline overview. */
+#fso-gif-maker-host #gmp-root.gmp-embedded,
+#fso-gif-maker-host #gmp-root.gmp-embedded *,
+#gmp-root,
+#gmp-root * {
+  box-sizing: border-box;
+}
+#fso-gif-maker-host #gmp-root.gmp-embedded,
+#fso-gif-maker-host .gmp-embedded #gmp-panel,
+#fso-gif-maker-host .gmp-embedded #gmp-body,
+#fso-gif-maker-host .gmp-embedded .gmp-settings-card,
+#fso-gif-maker-host .gmp-embedded .gmp-settings-list,
+#fso-gif-maker-host .gmp-embedded .gmp-setting-row,
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options,
+#fso-gif-maker-host .gmp-embedded .gmp-save-location,
+#fso-gif-maker-host .gmp-embedded .gmp-summary-strip {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+#fso-gif-maker-host #gmp-root.gmp-embedded,
+#fso-gif-maker-host .gmp-embedded #gmp-panel,
+#fso-gif-maker-host .gmp-embedded #gmp-body {
+  overflow-x: hidden !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-settings-card {
+  padding: 6px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-row {
+  padding: 5px 6px !important;
+  gap: 4px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch .gmp-switch-control {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-save-location {
+  grid-template-columns: minmax(0, 1fr) 72px !important;
+  padding: 5px !important;
+  gap: 5px !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-save-location-main {
+  min-width: 0 !important;
+  grid-template-columns: 34px minmax(0, 1fr) !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-save-location-change {
+  min-width: 0 !important;
+  padding-inline: 6px !important;
+}
+
+.gmp-mini-overview {
+  position: relative;
+  width: calc(100% - 4px);
+  height: 11px;
+  margin: 0 2px 3px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--gmp-border) 80%, transparent);
+  border-radius: 3px;
+  background: #05070b;
+  cursor: pointer;
+}
+#gmp-mini-overview-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: .82;
+  pointer-events: none;
+}
+#gmp-mini-overview-view,
+#gmp-mini-overview-selection,
+#gmp-mini-overview-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+#gmp-mini-overview-view {
+  z-index: 2;
+  border-left: 1px solid color-mix(in srgb, var(--gmp-text-strong) 62%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--gmp-text-strong) 62%, transparent);
+  background: color-mix(in srgb, white 4%, transparent);
+}
+#gmp-mini-overview-selection {
+  z-index: 3;
+  border: 1px solid var(--gmp-hyper-accent);
+  background: color-mix(in srgb, var(--gmp-accent) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gmp-accent) 15%, transparent);
+}
+#gmp-mini-overview-playhead {
+  z-index: 4;
+  width: 1px;
+  background: var(--gmp-text-strong);
+  opacity: .88;
+}
+
+/* The selected range stays visually thin, but is a little easier to grab without
+   restoring the old oversized selection hit area. */
+#gmp-range-fill::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -3px;
+  bottom: -3px;
+}
+
+/* CineScan 3.35 — one simple embedded GIF layout.
+   The GIF SP now follows the Screenshot SP spacing model: the outer section owns
+   the pill, this host owns one 12px gutter, and every module simply fills that
+   content width. No synthetic scrollbar allowance and no nested width math. */
+#fso-toolbar .fso-gif-section #fso-gif-maker-host,
+.fso-detached-section.fso-gif-section #fso-gif-maker-host {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 10px 12px 0 !important;
+  padding: 0 !important;
+}
+
+#fso-gif-maker-host #gmp-root.gmp-embedded,
+#fso-gif-maker-host .gmp-embedded #gmp-panel,
+#fso-gif-maker-host .gmp-embedded #gmp-body {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Every top-level GIF module inherits the exact same left/right edge. */
+#fso-gif-maker-host .gmp-embedded .gmp-preview,
+#fso-gif-maker-host .gmp-embedded .gmp-timeline-card,
+#fso-gif-maker-host .gmp-embedded .gmp-settings-card,
+#fso-gif-maker-host .gmp-embedded .gmp-save-location,
+#fso-gif-maker-host .gmp-embedded .gmp-summary-strip,
+#fso-gif-maker-host .gmp-embedded #gmp-export {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* GIF Settings uses labels + divider lines only. No nested settings pill. */
+#fso-gif-maker-host .gmp-embedded .gmp-settings-card {
+  margin-top: 10px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-settings-title {
+  margin: 0 !important;
+  padding: 0 0 8px !important;
+  border-bottom: 1px solid var(--gmp-border-soft) !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-settings-list {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+/* Narrow MP = stacked setting row. The title is one line, the selector gets the
+   whole width beneath it. This is the same simple pattern used by Screenshot. */
+#fso-gif-maker-host .gmp-embedded .gmp-setting-row {
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 5px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 8px 0 !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--gmp-border-soft) !important;
+  background: transparent !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-row + .gmp-setting-row {
+  border-top: 0 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-copy {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch {
+  box-sizing: border-box !important;
+  justify-self: stretch !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch .gmp-switch-control {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* Keep Save Location compact without creating a second horizontal sizing system. */
+#fso-gif-maker-host .gmp-embedded .gmp-save-location {
+  grid-template-columns: minmax(0, 1fr) 72px !important;
+  gap: 5px !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-save-location-main {
+  min-width: 0 !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-save-location-change {
+  min-width: 0 !important;
+  padding-inline: 6px !important;
+}
+
+/* CineScan 3.36 — inset GIF setting selection highlight.
+   Keep the segmented control itself full-width, but make the moving purple
+   highlight narrower than its option cell so it has visible breathing room
+   on both sides and can never visually clip against the SP edge. */
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch::before,
+.gmp-setting-options.gmp-switch::before {
+  width: calc(((100% - 4px) / 3) - 10px) !important;
+  left: 7px !important;
+  right: auto !important;
+  transform: none !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch[data-active-index="1"]::before,
+.gmp-setting-options.gmp-switch[data-active-index="1"]::before {
+  left: calc(33.333333% + 5.666667px) !important;
+  transform: none !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-setting-options.gmp-switch[data-active-index="2"]::before,
+.gmp-setting-options.gmp-switch[data-active-index="2"]::before {
+  left: calc(66.666667% + 4.333333px) !important;
+  transform: none !important;
+}
+
+/* CineScan 3.37 — keep GIF thumbnail scrollbar in the shared purple accent family. */
+#fso-gif-maker-host .gmp-embedded .gmp-thumb-row {
+  scrollbar-color: color-mix(in srgb, var(--cs-theme-accent, #9b6cff) 78%, transparent) transparent !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-thumb-row::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--cs-theme-accent, #9b6cff) 78%, transparent) !important;
+}
+#fso-gif-maker-host .gmp-embedded .gmp-thumb-row::-webkit-scrollbar-thumb:hover {
+  background: var(--cs-theme-accent, #9b6cff) !important;
+}

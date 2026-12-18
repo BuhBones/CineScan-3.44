@@ -1,0 +1,1443 @@
+#cinescan-capture-timeline-root {
+  --cs-bg: rgba(11, 13, 18, 0.76);
+  --cs-bg-strong: rgba(10, 12, 16, 0.94);
+  --cs-surface: rgba(255, 255, 255, 0.055);
+  --cs-surface-hover: rgba(255, 255, 255, 0.09);
+  --cs-line: rgba(255, 255, 255, 0.11);
+  --cs-line-strong: rgba(255, 255, 255, 0.22);
+  --cs-text: #f4f3ef;
+  --cs-muted: rgba(244, 243, 239, 0.48);
+  --cs-accent: #a88bff;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  color: var(--cs-text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+}
+
+#cinescan-capture-timeline-root *,
+#cinescan-capture-timeline-root *::before,
+#cinescan-capture-timeline-root *::after {
+  box-sizing: border-box;
+}
+
+#cinescan-capture-timeline-root button,
+#cinescan-capture-timeline-root select {
+  font: inherit;
+}
+
+#cinescan-capture-timeline-root .csct-panel {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  width: 414px;
+  max-width: calc(100vw - 24px);
+  pointer-events: auto;
+  transform: translateX(-50%);
+  overflow: hidden;
+  border: 1px solid var(--cs-line);
+  border-radius: 17px;
+  background: linear-gradient(145deg, rgba(27, 30, 37, 0.78), var(--cs-bg));
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.5), inset 0 1px rgba(255, 255, 255, 0.075);
+  backdrop-filter: blur(24px) saturate(1.35);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  transition:
+    width 440ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    max-height 440ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-radius 300ms ease,
+    background 240ms ease,
+    opacity 180ms ease;
+}
+
+#cinescan-capture-timeline-root .csct-panel.csct-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-8px) scale(0.985);
+}
+
+/* Protected-stream capture stays visually stable by letting the Timeline panel
+   fade once after player activity ends. Captures are skipped while controls are
+   awake, so the panel and player chrome are never hidden/restored every second. */
+#cinescan-capture-timeline-root .csct-panel.csct-capture-idle-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-8px) scale(0.985);
+}
+
+#cinescan-capture-timeline-root .csct-panel.csct-grid-open {
+  width: min(980px, calc(100vw - 32px));
+  max-height: min(78vh, 780px);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(22, 25, 31, 0.94), var(--cs-bg-strong));
+}
+
+#cinescan-capture-timeline-root .csct-panel.csct-dragging {
+  transition: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+#cinescan-capture-timeline-root .csct-bar {
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: 18px minmax(94px, 1fr) auto auto auto auto auto;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 9px 9px 10px;
+}
+
+#cinescan-capture-timeline-root .csct-grip {
+  display: grid;
+  grid-template-columns: repeat(2, 3px);
+  gap: 3px;
+  width: 18px;
+  height: 32px;
+  place-content: center;
+  color: rgba(255, 255, 255, 0.34);
+  cursor: grab;
+  touch-action: none;
+}
+
+#cinescan-capture-timeline-root .csct-grip:active {
+  cursor: grabbing;
+  color: #fff;
+}
+
+#cinescan-capture-timeline-root .csct-grip i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+#cinescan-capture-timeline-root .csct-identity {
+  min-width: 0;
+}
+
+#cinescan-capture-timeline-root .csct-title {
+  overflow: hidden;
+  color: var(--cs-text);
+  font-size: 12px;
+  font-weight: 720;
+  letter-spacing: 0.005em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#cinescan-capture-timeline-root .csct-version {
+  margin-left: 4px;
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  vertical-align: 1px;
+}
+
+#cinescan-capture-timeline-root .csct-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 2px;
+  color: var(--cs-muted);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+}
+
+#cinescan-capture-timeline-root .csct-status-dot {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+#cinescan-capture-timeline-root .csct-panel.csct-capturing .csct-status-dot {
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.07);
+  animation: csct-pulse 1.35s ease-in-out infinite;
+}
+
+@keyframes csct-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+#cinescan-capture-timeline-root .csct-select-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 7px 0 9px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+#cinescan-capture-timeline-root .csct-select-wrap > span {
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+#cinescan-capture-timeline-root .csct-select-wrap select {
+  width: auto;
+  min-width: 43px;
+  appearance: auto;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--cs-text);
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+#cinescan-capture-timeline-root .csct-select-wrap select option {
+  color: #111;
+}
+
+#cinescan-capture-timeline-root .csct-icon-btn {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: background 130ms ease, color 130ms ease, border-color 130ms ease, transform 100ms ease;
+}
+
+#cinescan-capture-timeline-root .csct-icon-btn:hover {
+  color: #fff;
+  background: var(--cs-surface-hover);
+}
+
+#cinescan-capture-timeline-root .csct-icon-btn:active {
+  transform: scale(0.94);
+}
+
+#cinescan-capture-timeline-root .csct-icon-btn.csct-active {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+#cinescan-capture-timeline-root .csct-power.csct-active {
+  color: #0b0d11;
+  background: #f5f4f0;
+  border-color: #f5f4f0;
+}
+
+#cinescan-capture-timeline-root .csct-icon-btn svg {
+  width: 17px;
+  height: 17px;
+  pointer-events: none;
+}
+
+#cinescan-capture-timeline-root .csct-grid-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 440ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 180ms ease;
+}
+
+#cinescan-capture-timeline-root .csct-grid-open .csct-grid-shell {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+#cinescan-capture-timeline-root .csct-grid-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+#cinescan-capture-timeline-root .csct-grid-body {
+  padding: 0 12px 13px;
+}
+
+#cinescan-capture-timeline-root .csct-grid-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 9px 2px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+#cinescan-capture-timeline-root .csct-grid-heading {
+  min-width: 0;
+}
+
+#cinescan-capture-timeline-root .csct-grid-heading strong {
+  display: block;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 720;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#cinescan-capture-timeline-root .csct-grid-heading span {
+  display: block;
+  overflow: hidden;
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#cinescan-capture-timeline-root .csct-chip {
+  max-width: 190px;
+  overflow: hidden;
+  padding: 7px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#cinescan-capture-timeline-root .csct-grid-scroll {
+  max-height: min(62vh, 650px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 2px 2px 4px;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  scrollbar-width: thin;
+}
+
+#cinescan-capture-timeline-root .csct-grid-scroll::-webkit-scrollbar {
+  width: 7px;
+}
+
+#cinescan-capture-timeline-root .csct-grid-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  background-clip: padding-box;
+}
+
+#cinescan-capture-timeline-root .csct-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--csct-thumb-width, 160px), 1fr));
+  gap: 9px;
+  align-items: start;
+}
+
+#cinescan-capture-timeline-root .csct-empty {
+  grid-column: 1 / -1;
+  min-height: 230px;
+  display: grid;
+  place-content: center;
+  gap: 7px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+#cinescan-capture-timeline-root .csct-empty strong {
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 12px;
+}
+
+#cinescan-capture-timeline-root .csct-empty span {
+  max-width: 300px;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+#cinescan-capture-timeline-root .csct-frame-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: default;
+  transition: transform 100ms ease, border-color 100ms ease, background 100ms ease;
+}
+
+#cinescan-capture-timeline-root .csct-frame-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+#cinescan-capture-timeline-root .csct-frame-card.csct-selected {
+  border-color: rgba(255, 255, 255, 0.53);
+  background: rgba(255, 255, 255, 0.075);
+}
+
+#cinescan-capture-timeline-root .csct-frame-image {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #17191d;
+}
+
+#cinescan-capture-timeline-root .csct-frame-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#cinescan-capture-timeline-root .csct-frame-image.csct-black-frame::after {
+  content: "Capture blocked";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.45);
+  background: linear-gradient(135deg, #14161a, #08090b);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+
+#cinescan-capture-timeline-root .csct-frame-time {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  z-index: 2;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+#cinescan-capture-timeline-root .csct-frame-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 7px 8px;
+  color: rgba(255, 255, 255, 0.37);
+  font-size: 8px;
+}
+
+#cinescan-capture-timeline-root .csct-frame-meta strong {
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#cinescan-capture-timeline-root .csct-context-menu {
+  position: fixed;
+  z-index: 2147483647;
+  width: 205px;
+  pointer-events: auto;
+  padding: 5px;
+  border: 1px solid var(--cs-line);
+  border-radius: 13px;
+  background: rgba(12, 14, 18, 0.96);
+  box-shadow: 0 18px 52px rgba(0, 0, 0, 0.54), inset 0 1px rgba(255, 255, 255, 0.065);
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+}
+
+#cinescan-capture-timeline-root .csct-context-menu[hidden] {
+  display: none;
+}
+
+#cinescan-capture-timeline-root .csct-context-menu button {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  padding: 9px;
+  text-align: left;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+#cinescan-capture-timeline-root .csct-context-menu button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.075);
+}
+
+#cinescan-capture-timeline-root .csct-context-menu button:first-child {
+  color: #fff;
+  font-weight: 680;
+}
+
+#cinescan-capture-timeline-root .csct-context-menu svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+#cinescan-capture-timeline-root .csct-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 2147483647;
+  max-width: calc(100vw - 24px);
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  opacity: 0;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 11px;
+  background: rgba(13, 15, 20, 0.9);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 10px;
+  text-align: center;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: opacity 160ms ease, transform 200ms ease;
+}
+
+#cinescan-capture-timeline-root .csct-toast.csct-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 610px) {
+  #cinescan-capture-timeline-root .csct-panel {
+    width: calc(100vw - 16px);
+    top: 8px;
+  }
+
+  #cinescan-capture-timeline-root .csct-bar {
+    grid-template-columns: 16px minmax(82px, 1fr) auto auto auto auto auto;
+    gap: 4px;
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  #cinescan-capture-timeline-root .csct-select-wrap {
+    gap: 3px;
+    padding-left: 6px;
+    padding-right: 4px;
+  }
+
+  #cinescan-capture-timeline-root .csct-select-wrap > span {
+    display: none;
+  }
+
+  #cinescan-capture-timeline-root .csct-grid-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  #cinescan-capture-timeline-root .csct-source-chip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cinescan-capture-timeline-root *,
+  #cinescan-capture-timeline-root *::before,
+  #cinescan-capture-timeline-root *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Timeline Capture 0.75 — standalone fast clean-tab test.
+   Player overlays are hidden through exact inline visibility changes in JS.
+   No website video, player container, or ancestor receives capture CSS. */
+
+/* CineScan 0.34 — compact Timeline Capture SP + separate Image Bank MP */
+#cinescan-capture-timeline-root .csct-panel {
+  width: min(1040px, calc(100vw - 24px));
+  max-width: none;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: opacity 180ms ease, transform 220ms ease;
+}
+
+#cinescan-capture-timeline-root .csct-panel.csct-grid-open {
+  width: min(1040px, calc(100vw - 24px));
+  max-height: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+#cinescan-capture-timeline-root .csct-bar {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0;
+}
+
+#cinescan-capture-timeline-root .csct-sp {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px 9px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 23px;
+  background: linear-gradient(145deg, rgba(25, 28, 34, 0.84), rgba(10, 12, 16, 0.8));
+  box-shadow: 0 16px 52px rgba(0, 0, 0, 0.45), inset 0 1px rgba(255, 255, 255, 0.075);
+  backdrop-filter: blur(24px) saturate(1.28);
+  -webkit-backdrop-filter: blur(24px) saturate(1.28);
+}
+
+#cinescan-capture-timeline-root .csct-brand {
+  width: auto;
+  height: 42px;
+  display: flex;
+  grid-template-columns: none;
+  place-content: initial;
+  align-items: center;
+  gap: 8px;
+  padding: 0 3px 0 0;
+  color: rgba(255, 255, 255, 0.92);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+#cinescan-capture-timeline-root .csct-brand:active {
+  cursor: grabbing;
+}
+
+#cinescan-capture-timeline-root .csct-brand-mark {
+  width: 23px;
+  height: 23px;
+  flex: 0 0 auto;
+}
+
+#cinescan-capture-timeline-root .csct-brand-name {
+  font-size: 12px;
+  font-weight: 720;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+#cinescan-capture-timeline-root .csct-divider {
+  width: 1px;
+  height: 28px;
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.13);
+}
+
+#cinescan-capture-timeline-root .csct-identity {
+  min-width: 172px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#cinescan-capture-timeline-root .csct-timeline-mark {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+#cinescan-capture-timeline-root .csct-identity-copy {
+  min-width: 0;
+}
+
+#cinescan-capture-timeline-root .csct-title {
+  font-size: 12px;
+  font-weight: 720;
+}
+
+#cinescan-capture-timeline-root .csct-status {
+  margin-top: 3px;
+  font-size: 8px;
+}
+
+#cinescan-capture-timeline-root .csct-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-color: rgba(255, 255, 255, 0.095);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+#cinescan-capture-timeline-root .csct-icon-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+#cinescan-capture-timeline-root .csct-select-wrap {
+  width: 78px;
+  height: 44px;
+  flex: 0 0 auto;
+  justify-content: center;
+  gap: 0;
+  padding: 0 7px 0 11px;
+  border-color: rgba(255, 255, 255, 0.095);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+#cinescan-capture-timeline-root .csct-size-wrap {
+  width: 72px;
+}
+
+#cinescan-capture-timeline-root .csct-select-wrap select {
+  width: 100%;
+  min-width: 0;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 720;
+  text-align: center;
+  text-align-last: center;
+}
+
+#cinescan-capture-timeline-root .csct-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+
+
+
+
+
+
+
+#cinescan-capture-timeline-root .csct-grid-shell {
+  width: min(980px, calc(100vw - 32px));
+  margin: 12px auto 0;
+}
+
+#cinescan-capture-timeline-root .csct-grid-clip {
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 23px;
+  background: linear-gradient(145deg, rgba(22, 25, 31, 0.95), rgba(9, 11, 15, 0.94));
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.52), inset 0 1px rgba(255, 255, 255, 0.065);
+  backdrop-filter: blur(26px) saturate(1.3);
+  -webkit-backdrop-filter: blur(26px) saturate(1.3);
+}
+
+#cinescan-capture-timeline-root .csct-grid-body {
+  padding: 0 13px 13px;
+}
+
+#cinescan-capture-timeline-root .csct-grid-toolbar {
+  grid-template-columns: minmax(180px, 1fr) auto auto auto auto auto auto;
+  gap: 8px;
+  min-height: 60px;
+  padding: 10px 2px 11px;
+  border-top: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+#cinescan-capture-timeline-root .csct-format-wrap {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+#cinescan-capture-timeline-root .csct-format-wrap > span {
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+#cinescan-capture-timeline-root .csct-format-wrap select {
+  width: auto;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#cinescan-capture-timeline-root .csct-format-wrap select option {
+  color: #111;
+}
+
+#cinescan-capture-timeline-root .csct-grid {
+  gap: 6px;
+}
+
+#cinescan-capture-timeline-root .csct-remove-frame {
+  color: #ff625f !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+  margin-top: 4px;
+  border-radius: 8px !important;
+}
+
+#cinescan-capture-timeline-root .csct-remove-frame:hover {
+  color: #ff817e !important;
+  background: rgba(255, 72, 68, 0.13) !important;
+}
+
+@media (max-width: 860px) {
+  #cinescan-capture-timeline-root .csct-panel {
+    width: calc(100vw - 16px);
+    top: 8px;
+  }
+
+  #cinescan-capture-timeline-root .csct-bar {
+    gap: 8px;
+  }
+
+  #cinescan-capture-timeline-root .csct-sp {
+    flex: 1 1 auto;
+    gap: 7px;
+    padding-left: 10px;
+    padding-right: 8px;
+  }
+
+  #cinescan-capture-timeline-root .csct-brand-name,
+  #cinescan-capture-timeline-root .csct-divider {
+    display: none;
+  }
+
+  #cinescan-capture-timeline-root .csct-identity {
+    min-width: 132px;
+  }
+
+  #cinescan-capture-timeline-root .csct-select-wrap {
+    width: 66px;
+  }
+
+  #cinescan-capture-timeline-root .csct-size-wrap {
+    width: 60px;
+  }
+
+
+
+  #cinescan-capture-timeline-root .csct-grid-toolbar {
+    grid-template-columns: minmax(150px, 1fr) auto auto auto auto;
+  }
+
+  #cinescan-capture-timeline-root .csct-source-chip,
+  #cinescan-capture-timeline-root .csct-format-wrap > span {
+    display: none;
+  }
+}
+
+@media (max-width: 610px) {
+  #cinescan-capture-timeline-root .csct-bar {
+    align-items: stretch;
+  }
+
+  #cinescan-capture-timeline-root .csct-sp {
+    min-width: 0;
+    gap: 5px;
+    border-radius: 18px;
+  }
+
+  #cinescan-capture-timeline-root .csct-timeline-mark,
+  #cinescan-capture-timeline-root .csct-status {
+    display: none;
+  }
+
+  #cinescan-capture-timeline-root .csct-identity {
+    min-width: 88px;
+  }
+
+  #cinescan-capture-timeline-root .csct-title {
+    font-size: 10px;
+  }
+
+  #cinescan-capture-timeline-root .csct-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+
+  #cinescan-capture-timeline-root .csct-select-wrap {
+    width: 54px;
+    height: 38px;
+    padding: 0 4px 0 7px;
+    border-radius: 12px;
+  }
+
+  #cinescan-capture-timeline-root .csct-size-wrap {
+    width: 48px;
+  }
+
+  #cinescan-capture-timeline-root .csct-select-wrap select {
+    font-size: 10px;
+  }
+
+
+
+  #cinescan-capture-timeline-root .csct-grid-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+
+  #cinescan-capture-timeline-root .csct-format-wrap,
+  #cinescan-capture-timeline-root .csct-source-chip,
+  #cinescan-capture-timeline-root .csct-frame-count {
+    display: none;
+  }
+}
+
+
+/* Timeline Capture 0.35 — integrated Image Bank main panel */
+#cinescan-capture-timeline-root .csct-bank-mp {
+  position: fixed;
+  inset: 10px;
+  z-index: 2147483646;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.992) translateY(6px);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 22px;
+  background: #050608;
+  box-shadow: 0 28px 100px rgba(0, 0, 0, 0.72), inset 0 1px rgba(255, 255, 255, 0.06);
+  transition: opacity 190ms ease, transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#cinescan-capture-timeline-root .csct-bank-mp.csct-open {
+  pointer-events: auto;
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+#cinescan-capture-timeline-root .csct-bank-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #050608;
+}
+
+#cinescan-capture-timeline-root .csct-bank-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  z-index: 3;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 14px;
+  background: rgba(11, 13, 17, 0.78);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42), inset 0 1px rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  transition: color 130ms ease, background 130ms ease, transform 100ms ease;
+}
+
+#cinescan-capture-timeline-root .csct-bank-close:hover {
+  color: #fff;
+  background: rgba(32, 35, 42, 0.9);
+}
+
+#cinescan-capture-timeline-root .csct-bank-close:active {
+  transform: scale(0.94);
+}
+
+#cinescan-capture-timeline-root .csct-bank-close svg {
+  width: 19px;
+  height: 19px;
+}
+
+#cinescan-capture-timeline-root.csct-bank-open .csct-panel {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-8px) scale(0.985);
+}
+
+#cinescan-capture-timeline-root.csct-clean-capture .csct-bank-mp {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 700px) {
+  #cinescan-capture-timeline-root .csct-bank-mp {
+    inset: 5px;
+    border-radius: 17px;
+  }
+
+  #cinescan-capture-timeline-root .csct-bank-close {
+    top: 10px;
+    right: 10px;
+  }
+}
+
+
+/* The original Timeline Capture thumbnail grid is retired. The integrated Image Bank is the only library UI. */
+#cinescan-capture-timeline-root .csct-grid-shell,
+#cinescan-capture-timeline-root .csct-context-menu {
+  display: none !important;
+}
+
+
+/* Timeline Capture 0.41: descriptive capture-resolution control. */
+#cinescan-capture-timeline-root .csct-size-wrap {
+  width: 188px;
+  justify-content: flex-start;
+  padding-left: 12px;
+}
+
+#cinescan-capture-timeline-root .csct-size-wrap select {
+  text-align: left;
+  text-align-last: left;
+  font-size: 11px;
+}
+
+@media (max-width: 860px) {
+  #cinescan-capture-timeline-root .csct-size-wrap {
+    width: 168px;
+  }
+}
+
+@media (max-width: 610px) {
+  #cinescan-capture-timeline-root .csct-size-wrap {
+    width: 132px;
+  }
+  #cinescan-capture-timeline-root .csct-size-wrap select {
+    font-size: 9px;
+  }
+}
+
+
+/* Timeline Capture 0.44 — Max capture never mutates the live player UI.
+   Capture waits until Max controls have naturally hidden, then crops the
+   visible-tab image to the video. Only the Timeline Capture overlay is hidden. */
+
+/* Timeline Capture 0.48 — stability diagnostics */
+#cinescan-capture-timeline-root .csct-debug-shell {
+  width: min(760px, calc(100vw - 32px));
+  display: grid;
+  grid-template-rows: 0fr;
+  margin: 0 auto;
+  opacity: 0;
+  transition: grid-template-rows 280ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease, margin-top 220ms ease;
+}
+
+#cinescan-capture-timeline-root .csct-panel.csct-debug-open .csct-debug-shell {
+  grid-template-rows: 1fr;
+  margin-top: 12px;
+  opacity: 1;
+}
+
+#cinescan-capture-timeline-root .csct-debug-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+#cinescan-capture-timeline-root .csct-debug-body {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(22, 25, 31, 0.97), rgba(8, 10, 14, 0.96));
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.54), inset 0 1px rgba(255, 255, 255, 0.065);
+  backdrop-filter: blur(28px) saturate(1.25);
+  -webkit-backdrop-filter: blur(28px) saturate(1.25);
+  padding: 14px;
+}
+
+#cinescan-capture-timeline-root .csct-debug-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#cinescan-capture-timeline-root .csct-debug-header > div {
+  min-width: 0;
+  margin-right: auto;
+}
+
+#cinescan-capture-timeline-root .csct-debug-header strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 740;
+}
+
+#cinescan-capture-timeline-root .csct-debug-header span {
+  display: block;
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 10px;
+}
+
+#cinescan-capture-timeline-root .csct-debug-status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 12px;
+}
+
+#cinescan-capture-timeline-root .csct-debug-status-grid > div {
+  min-width: 0;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+#cinescan-capture-timeline-root .csct-debug-status-grid span,
+#cinescan-capture-timeline-root .csct-debug-error span {
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 8px;
+  font-weight: 680;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#cinescan-capture-timeline-root .csct-debug-status-grid strong {
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 10px;
+  font-weight: 690;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#cinescan-capture-timeline-root .csct-debug-error {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 9px;
+  padding: 9px 11px;
+  border: 1px solid rgba(255, 95, 91, 0.26);
+  border-radius: 12px;
+  background: rgba(255, 73, 68, 0.1);
+}
+
+#cinescan-capture-timeline-root .csct-debug-error[hidden] {
+  display: none;
+}
+
+#cinescan-capture-timeline-root .csct-debug-error strong {
+  color: #ff8b88;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+#cinescan-capture-timeline-root .csct-debug-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 11px;
+}
+
+#cinescan-capture-timeline-root .csct-debug-action {
+  appearance: none;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#cinescan-capture-timeline-root .csct-debug-action:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+#cinescan-capture-timeline-root .csct-debug-action:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+
+#cinescan-capture-timeline-root .csct-debug-test {
+  border-color: rgba(168, 139, 255, 0.3);
+  background: rgba(168, 139, 255, 0.13);
+}
+
+#cinescan-capture-timeline-root .csct-debug-log {
+  max-height: 188px;
+  overflow: auto;
+  margin-top: 11px;
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  overscroll-behavior: contain;
+}
+
+#cinescan-capture-timeline-root .csct-debug-event {
+  display: grid;
+  grid-template-columns: 70px 154px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 7px 8px;
+  border-radius: 8px;
+}
+
+#cinescan-capture-timeline-root .csct-debug-event:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+#cinescan-capture-timeline-root .csct-debug-event time {
+  color: rgba(255, 255, 255, 0.32);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+#cinescan-capture-timeline-root .csct-debug-event strong {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 9px;
+  font-weight: 720;
+}
+
+#cinescan-capture-timeline-root .csct-debug-event span {
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#cinescan-capture-timeline-root .csct-debug-failed strong,
+#cinescan-capture-timeline-root .csct-debug-capture-failed strong,
+#cinescan-capture-timeline-root .csct-debug-test-failed strong,
+#cinescan-capture-timeline-root .csct-debug-bank-failed strong,
+#cinescan-capture-timeline-root .csct-debug-timeline-failed strong {
+  color: #ff7773;
+}
+
+#cinescan-capture-timeline-root .csct-debug-passed strong,
+#cinescan-capture-timeline-root .csct-debug-bank-saved strong,
+#cinescan-capture-timeline-root .csct-debug-timeline-saved strong,
+#cinescan-capture-timeline-root .csct-debug-ready strong {
+  color: #a8e0ad;
+}
+
+#cinescan-capture-timeline-root .csct-debug-empty {
+  padding: 18px;
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 10px;
+  text-align: center;
+}
+
+@media (max-width: 780px) {
+  #cinescan-capture-timeline-root .csct-debug-status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #cinescan-capture-timeline-root .csct-debug-event {
+    grid-template-columns: 62px 118px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  #cinescan-capture-timeline-root .csct-debug-shell {
+    width: calc(100vw - 16px);
+  }
+  #cinescan-capture-timeline-root .csct-debug-status-grid {
+    grid-template-columns: 1fr;
+  }
+  #cinescan-capture-timeline-root .csct-debug-event {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}
+
+/* Timeline Capture 0.75 — stable full-request CineScan clean-tab capture.
+   This intentionally mirrors CineScan's native clean-capture CSS. The clean state remains active until captureVisibleTab returns, preventing UI from being restored into the captured frame. */
+body.fso-capture-mode .fso-capture-video {
+  position: relative !important;
+  z-index: 2147483646 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.fso-capture-mode #cinescan-capture-timeline-root {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+body.fso-capture-mode.fso-site-youtube .ytp-chrome-top,
+body.fso-capture-mode.fso-site-youtube .ytp-chrome-bottom,
+body.fso-capture-mode.fso-site-youtube .ytp-gradient-top,
+body.fso-capture-mode.fso-site-youtube .ytp-gradient-bottom,
+body.fso-capture-mode.fso-site-youtube .ytp-bezel,
+body.fso-capture-mode.fso-site-youtube .ytp-pause-overlay,
+body.fso-capture-mode.fso-site-youtube .ytp-cards-teaser,
+body.fso-capture-mode.fso-site-youtube .ytp-ce-element,
+body.fso-capture-mode.fso-site-youtube .ytp-spinner,
+body.fso-capture-mode.fso-site-youtube .ytp-tooltip,
+body.fso-capture-mode.fso-site-youtube .ytp-caption-window-container {
+  display: none !important;
+  opacity: 0 !important;
+}
+body.fso-capture-mode.fso-site-youtube .html5-video-container {
+  z-index: 2147483645 !important;
+}
+
+body.fso-capture-mode.fso-site-max video {
+  position: relative !important;
+  z-index: 2147483646 !important;
+}
+body.fso-capture-mode.fso-site-max [data-testid*="control"],
+body.fso-capture-mode.fso-site-max [data-testid*="Control"],
+body.fso-capture-mode.fso-site-max [data-testid*="scrim"],
+body.fso-capture-mode.fso-site-max [data-testid*="Scrim"],
+body.fso-capture-mode.fso-site-max [data-testid*="overlay"],
+body.fso-capture-mode.fso-site-max [data-testid*="Overlay"],
+body.fso-capture-mode.fso-site-max [class*="Controls"],
+body.fso-capture-mode.fso-site-max [class*="controls"],
+body.fso-capture-mode.fso-site-max [class*="Scrim"],
+body.fso-capture-mode.fso-site-max [class*="scrim"],
+body.fso-capture-mode.fso-site-max [class*="Gradient"],
+body.fso-capture-mode.fso-site-max [class*="gradient"] {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+body.fso-capture-mode.fso-site-amazon .dv-player-fullscreen video,
+body.fso-capture-mode.fso-site-amazon video {
+  position: relative !important;
+  z-index: 2147483646 !important;
+}
+body.fso-capture-mode.fso-site-amazon .atvwebplayersdk-hideabletopbuttons-container,
+body.fso-capture-mode.fso-site-amazon .atvwebplayersdk-player-controls-container,
+body.fso-capture-mode.fso-site-amazon .atvwebplayersdk-bottompanel-container,
+body.fso-capture-mode.fso-site-amazon .atvwebplayersdk-overlays-container,
+body.fso-capture-mode.fso-site-amazon .atvwebplayersdk-title-text,
+body.fso-capture-mode.fso-site-amazon [class*="controls"],
+body.fso-capture-mode.fso-site-amazon [class*="Controls"],
+body.fso-capture-mode.fso-site-amazon [class*="overlay"],
+body.fso-capture-mode.fso-site-amazon [class*="Overlay"],
+body.fso-capture-mode.fso-site-amazon [class*="gradient"],
+body.fso-capture-mode.fso-site-amazon [class*="Gradient"] {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+body.fso-capture-mode.fso-site-netflix video,
+body.fso-capture-mode.fso-site-netflix [data-uia="video-canvas"] {
+  position: relative !important;
+  z-index: 2147483646 !important;
+}
+body.fso-capture-mode.fso-site-netflix .PlayerControlsNeo__layout,
+body.fso-capture-mode.fso-site-netflix .watch-video--player-view .controls,
+body.fso-capture-mode.fso-site-netflix .player-timedtext,
+body.fso-capture-mode.fso-site-netflix [data-uia*="control"],
+body.fso-capture-mode.fso-site-netflix [class*="controls"],
+body.fso-capture-mode.fso-site-netflix [class*="Controls"],
+body.fso-capture-mode.fso-site-netflix [class*="gradient"],
+body.fso-capture-mode.fso-site-netflix [class*="Gradient"] {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+body.fso-capture-mode.fso-site-disney .btm-media-overlays-container,
+body.fso-capture-mode.fso-site-disney .TimedTextOverlay,
+body.fso-capture-mode.fso-site-hulu .ClosedCaption,
+body.fso-capture-mode.fso-site-hulu [class*="Controls"],
+body.fso-capture-mode.fso-site-hulu [class*="controls"],
+body.fso-capture-mode.fso-site-apple .video-player-scrim,
+body.fso-capture-mode.fso-site-vimeo [class*="controls"],
+body.fso-capture-mode.fso-site-vimeo [class*="Controls"] {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+#cinescan-capture-timeline-root .csct-debug-hold-control {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 9px;
+  background: rgba(255,255,255,.035);
+  color: rgba(255,255,255,.62);
+  font-size: 9px;
+  font-weight: 700;
+}
+#cinescan-capture-timeline-root .csct-debug-hold-control select {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 750;
+}
+#cinescan-capture-timeline-root .csct-debug-hold-control option {
+  color: #111;
+}
+
+/* Timeline Capture 0.83 — the full Image Bank close control floats directly over
+   the library and inverts against whatever image is beneath it. */
+#cinescan-capture-timeline-root .csct-bank-close {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  opacity: .92;
+  mix-blend-mode: difference;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  filter: none;
+}
+#cinescan-capture-timeline-root .csct-bank-close:hover {
+  color: #fff;
+  background: transparent;
+  opacity: 1;
+  transform: scale(1.06);
+}
+#cinescan-capture-timeline-root .csct-bank-close:active {
+  transform: scale(.92);
+}
